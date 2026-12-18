@@ -51,7 +51,7 @@ def main() -> int:
         print(f"OK    指南语料     {lines(guides)} 段")
 
     print()
-    print("通过" if ok else "有问题，请按 docs/数据许可.md 准备数据")
+    print("通过" if ok else "有问题，请按 docs/data-licence.md 准备数据")
 
     return 0 if ok else 1
 

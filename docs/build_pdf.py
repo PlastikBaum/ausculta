@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 DOCS = Path(__file__).resolve().parent
-OUT_PDF = DOCS / "实验二_系统设计.pdf"
+OUT_PDF = DOCS / "system-design.pdf"
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 
 FILES = [
