@@ -44,3 +44,12 @@ reports/figures/*.png.tmp
 
 # 本地个人信息（不入库）
 docs/课程信息.md
+
+# 实验报告与答辩材料（含成员信息，仅本地提交，不入公开仓库）
+docs/exp2_report.*
+docs/exp2_defence.pptx
+docs/build_exp2_report.py
+docs/build_exp2_ppt.py
+docs/*.aux
+docs/*.log
+docs/*.out
