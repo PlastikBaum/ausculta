@@ -141,6 +141,7 @@ func (s *Server) Run(addr string) error {
 	{
 		api.GET("/health", s.handleHealth)
 		api.POST("/auth/login", s.handleLogin)
+		api.POST("/auth/register", s.rateLimit(), s.handleRegister)
 		api.POST("/auth/logout", s.handleLogout)
 
 		// 可选鉴权：带 cookie 就识别身份，不带也能用（访客模式）
@@ -513,6 +514,47 @@ func (s *Server) handleListUsers(c *gin.Context) {
 		return
 	}
 	c.JSON(200, gin.H{"items": s.auth.List()})
+}
+
+// handleRegister 自助注册：公开接口，按 IP 限流；只创建普通角色，不能建管理员。
+func (s *Server) handleRegister(c *gin.Context) {
+	var body struct {
+		EmployeeNo string `json:"employee_no"`
+		Name       string `json:"name"`
+		Password   string `json:"password"`
+	}
+	if err := c.ShouldBindJSON(&body); err != nil {
+		c.JSON(400, gin.H{"error": gin.H{"code": "VALIDATION", "message": "请求格式错误"}})
+		return
+	}
+	account := strings.TrimSpace(body.EmployeeNo)
+	name := strings.TrimSpace(body.Name)
+	if len(account) < 3 || len(account) > 32 {
+		c.JSON(400, gin.H{"error": gin.H{"code": "VALIDATION", "message": "用户名长度需在 3–32 个字符之间"}})
+		return
+	}
+	if !regexp.MustCompile(`^[A-Za-z0-9_]+$`).MatchString(account) {
+		c.JSON(400, gin.H{"error": gin.H{"code": "VALIDATION", "message": "用户名只能包含字母、数字与下划线"}})
+		return
+	}
+	if len(body.Password) < 8 || !regexp.MustCompile(`[A-Za-z]`).MatchString(body.Password) ||
+		!regexp.MustCompile(`[0-9]`).MatchString(body.Password) {
+		c.JSON(400, gin.H{"error": gin.H{"code": "VALIDATION", "message": "密码至少 8 位，且需同时包含字母与数字"}})
+		return
+	}
+	if name == "" {
+		name = account
+	}
+	user, err := s.auth.Create(account, name, "clinician", body.Password)
+	if err != nil {
+		c.JSON(409, gin.H{"error": gin.H{"code": "CONFLICT", "message": "该用户名已被占用"}})
+		return
+	}
+	ttl := 8 * time.Hour
+	token := s.token.Issue(user.ID, ttl)
+	c.SetCookie("sid", token, int(ttl.Seconds()), "/", "", false, true)
+	s.audit.Record(user.EmployeeNo, "register", "", "ok", gin.H{})
+	c.JSON(201, gin.H{"user": user.public()})
 }
 
 func (s *Server) handleCreateUser(c *gin.Context) {

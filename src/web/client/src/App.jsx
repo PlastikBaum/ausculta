@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ask, askStream, cancelAsk, claimSessions, createSession, createShare, deleteSession, getEvents, getStats, guestAsk, guestAskStream, kgSearch, listSessions, listShares, listTrash, login, logout, me, paperSearch, patchSession, purgeSession, renameSession, restoreSession, revokeShare } from './api'
+import { ask, askStream, cancelAsk, claimSessions, createSession, createShare, deleteSession, getEvents, getStats, guestAsk, guestAskStream, kgSearch, listSessions, listShares, listTrash, login, logout, me, paperSearch, patchSession, purgeSession, register, renameSession, restoreSession, revokeShare } from './api'
 import { clearLocalSessions, listLocalSessions, newLocalId, removeLocalSession, saveLocalSession } from './localStore'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
@@ -67,6 +67,8 @@ function Avatar({ name, size = 26 }) {
 function LoginScreen({ onLogin, onClose }) {
   const [employeeNo, setEmployeeNo] = useState('')
   const [password, setPassword] = useState('')
+  const [name, setName] = useState('')
+  const [mode, setMode] = useState('login')
   const [remember, setRemember] = useState(true)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -77,7 +79,9 @@ function LoginScreen({ onLogin, onClose }) {
     setBusy(true)
     setError('')
     try {
-      const data = await login(employeeNo.trim(), password, remember)
+      const data = mode === 'register'
+        ? await register(employeeNo.trim(), name.trim(), password)
+        : await login(employeeNo.trim(), password, remember)
       onLogin(data.user)
     } catch (err) {
       setError(err.message)
@@ -91,6 +95,22 @@ function LoginScreen({ onLogin, onClose }) {
       <form className="login-card" onSubmit={submit}>
         <h1>{t('login.title')}</h1>
         <p className="login-sub">{t('login.sub')}</p>
+        <div className="login-tabs" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === 'login'}
+            className={`login-tab${mode === 'login' ? ' active' : ''}`}
+            onClick={() => { setMode('login'); setError('') }}
+          >{t('login.tabLogin')}</button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === 'register'}
+            className={`login-tab${mode === 'register' ? ' active' : ''}`}
+            onClick={() => { setMode('register'); setError('') }}
+          >{t('login.tabRegister')}</button>
+        </div>
         <label>
           {t('login.staffId')}
           <input
@@ -100,22 +120,35 @@ function LoginScreen({ onLogin, onClose }) {
             onChange={(e) => setEmployeeNo(e.target.value)}
           />
         </label>
+        {mode === 'register' && (
+          <label>
+            {t('login.name')}
+            <input
+              value={name}
+              autoComplete="name"
+              onChange={(e) => setName(e.target.value)}
+            />
+          </label>
+        )}
         <label>
           {t('login.password')}
           <input
             type="password"
             value={password}
-            autoComplete="current-password"
+            autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
             onChange={(e) => setPassword(e.target.value)}
           />
+          {mode === 'register' && <span className="login-rule">{t('login.passwordRule')}</span>}
         </label>
-        <label className="remember">
-          <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
-          {t('login.remember')}
-        </label>
+        {mode === 'login' && (
+          <label className="remember">
+            <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
+            {t('login.remember')}
+          </label>
+        )}
         {error && <p className="login-error">{error}</p>}
         <button type="submit" className="primary login-btn" disabled={busy || !employeeNo || !password}>
-          {busy ? t('login.busy') : t('login.submit')}
+          {busy ? t('login.busy') : (mode === 'register' ? t('login.submitRegister') : t('login.submit'))}
         </button>
         <p className="login-hint">{t('login.hint')}</p>
         {onClose && (

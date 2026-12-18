@@ -216,6 +216,11 @@ const DICT = {
     'login.password': '密码',
     'login.remember': '记住我（30 天内免登录）',
     'login.submit': '登录',
+    'login.tabLogin': '登录',
+    'login.tabRegister': '注册',
+    'login.name': '姓名',
+    'login.passwordRule': '至少 8 位，需同时包含字母与数字',
+    'login.submitRegister': '注册并登录',
     'login.busy': '登录中…',
     'login.hint': '账号由科室管理员开通；首次登录后请修改初始密码。',
     'login.guest': '先以访客身份使用',
@@ -376,6 +381,11 @@ const DICT = {
 
   },
   en: {
+    'login.tabLogin': "Sign in",
+    'login.tabRegister': "Register",
+    'login.name': "Name",
+    'login.passwordRule': "At least 8 characters, letters and digits included",
+    'login.submitRegister': "Register and sign in",
     'composer.disclaimer': "Output is an evidence summary, not a medical opinion; clinical decisions rest with the treating physician.",
     'settings.maxTokens': "Answer length cap",
     'settings.maxTokensDesc': "Larger values allow longer answers and take more time; it does not make thin evidence longer",

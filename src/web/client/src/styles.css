@@ -2483,3 +2483,18 @@ html[data-theme="dark"] .coding-code { background: #1f2a33; }
   text-align: center;
   opacity: .9;
 }
+
+/* 登录 / 注册切换 */
+.login-tabs { display: flex; gap: 6px; margin: 4px 0 6px; }
+.login-tab {
+  flex: 1;
+  padding: 6px 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--sub);
+  font-size: 13px;
+  cursor: pointer;
+}
+.login-tab.active { background: var(--brand); border-color: var(--brand); color: #fff; }
+.login-rule { display: block; margin-top: 4px; font-size: 11px; color: var(--sub); }

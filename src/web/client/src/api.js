@@ -96,6 +96,11 @@ export const login = (employeeNo, password, remember = false) =>
     body: JSON.stringify({ employee_no: employeeNo, password, remember }),
   })
 
+export const register = (employeeNo, name, password) =>
+  jsonFetch('/auth/register', {
+    method: 'POST',
+    body: JSON.stringify({ employee_no: employeeNo, name, password }),
+  })
 export const logout = () => jsonFetch('/auth/logout', { method: 'POST' })
 export const me = () => jsonFetch('/auth/me')
 export const changePassword = (oldPassword, newPassword) =>
