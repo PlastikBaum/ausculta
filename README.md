@@ -1,8 +1,25 @@
 # Ausculta — Cardiology Decision-Support Q&A
 
+[![CI](https://github.com/PlastikBaum/ausculta/actions/workflows/ci.yml/badge.svg)](https://github.com/PlastikBaum/ausculta/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+![Go](https://img.shields.io/badge/Go-1.27-00ADD8?logo=go&logoColor=white)
+![Node](https://img.shields.io/badge/Node-22-5FA04E?logo=nodedotjs&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+
+
 An evidence-grounded question-answering system for cardiology: answers are retrieved from a local corpus
 (NICE recommendations, Chinese and English guideline excerpts, PubMed abstracts and a cardiovascular knowledge graph)
 before the model writes anything, and every claim is then checked against its cited evidence.
+
+## Screenshots
+
+| Chat with evidence panel | Sessions and graph paths |
+|---|---|
+| ![chat](reports/figures/ui_chat_evidence.png) | ![sessions](reports/figures/ui_sessions.png) |
+
+| Evaluation metrics | Before / after Chinese guidance |
+|---|---|
+| ![eval](reports/figures/fig_eval_metrics.png) | ![before-after](reports/figures/fig_eval_before_after.png) |
 
 ## Features
 

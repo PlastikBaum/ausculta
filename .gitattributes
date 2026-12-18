@@ -1,0 +1,26 @@
+# Line endings: normalise text to LF in the repository, keep CRLF for Windows scripts
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary assets
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.pdf binary
+*.docx binary
+*.xlsx binary
+*.pptx binary
+*.exe binary
+*.dll binary
+*.so binary
+*.db binary
+*.graphml binary
+*.zip binary
+
+# Keep generated files out of language statistics
+package-lock.json linguist-generated=true
+reports/figures/*.png linguist-documentation=true
+assets/logo/* linguist-documentation=true
