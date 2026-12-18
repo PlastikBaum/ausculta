@@ -43,6 +43,18 @@ $env:DEEPSEEK_API_KEY = "sk-..."
 
 Default address `http://localhost:8090`; default accounts `admin / Admin@1234`, `doctor01 / Doctor@1234`.
 
+## Self-hosting and administration
+
+No public instance is provided: see docs/deploy.md for the full guide (build, corpora, environment
+variables, systemd / Windows service, reverse proxy). Administrators can manage accounts either from
+the admin pages or from the command line:
+
+`powershell
+python scripts/admin_cli.py login admin Admin@1234
+python scripts/admin_cli.py users
+python scripts/admin_cli.py create-user --id zhangws --name "Dr Zhang" --password Clinic2026
+`
+
 ## Data
 
 Raw and restricted corpora are **not distributed with this repository** — see `docs/data-licence.md`.
@@ -110,6 +122,17 @@ cd src/web/server && go build -o clinicalqa.exe . && cd ../../..
 $env:DEEPSEEK_API_KEY = "sk-..."
 .\scripts\launch.ps1
 ```
+
+### 自建部署与管理
+
+仓库不提供公网实例；完整步骤见 docs/deploy.md（构建、语料、环境变量、systemd / Windows 服务、反向代理）。
+管理员既可以在后台页面管理账号，也可以用命令行：
+
+`powershell
+python scripts/admin_cli.py login admin Admin@1234
+python scripts/admin_cli.py users
+python scripts/admin_cli.py create-user --id zhangws --name "张医生" --password Clinic2026
+`
 
 ### 数据
 

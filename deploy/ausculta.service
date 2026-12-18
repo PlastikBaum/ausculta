@@ -1,0 +1,15 @@
+[Unit]
+Description=Ausculta cardiology decision-support gateway
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/ausculta
+Environment=DEEPSEEK_API_KEY=sk-replace-me
+Environment=RAG_LLM_RERANK=1
+ExecStart=/opt/ausculta/src/web/server/clinicalqa -addr :8090 -root /opt/ausculta
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
