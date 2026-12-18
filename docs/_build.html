@@ -1,0 +1,1283 @@
+<!doctype html><html lang='zh-CN'><head><meta charset='utf-8'>
+<style>
+@page { size: A4; margin: 18mm 16mm 16mm 16mm; }
+body {
+  font-family: "Microsoft YaHei", "Segoe UI", sans-serif;
+  font-size: 10.5pt; line-height: 1.65; color: #1f2933;
+}
+.cover { text-align: center; page-break-after: always; padding-top: 70mm; }
+.cover h1 { font-size: 26pt; margin: 0 0 8mm; letter-spacing: 2px; }
+.cover .sub { font-size: 13pt; color: #5c6b80; margin-bottom: 4mm; }
+.cover .meta { font-size: 11pt; color: #5c6b80; line-height: 2.1; margin-top: 40mm; }
+.cover .rule { width: 60mm; height: 3px; background: #2a7f9e; margin: 6mm auto; }
+.toc { page-break-after: always; }
+.toc h2 { border: none; }
+.toc ol { font-size: 11pt; line-height: 2; }
+.doc-title {
+  font-size: 15pt; color: #2a7f9e; border-bottom: 2px solid #2a7f9e;
+  padding-bottom: 3mm; margin: 0 0 6mm; page-break-before: always;
+}
+h1 { font-size: 15pt; margin: 6mm 0 3mm; }
+h2 { font-size: 13pt; margin: 6mm 0 3mm; color: #111827; border-bottom: 1px solid #e3e9f0; padding-bottom: 1.5mm; }
+h3 { font-size: 11.5pt; margin: 5mm 0 2mm; color: #2a7f9e; }
+h4 { font-size: 11pt; margin: 4mm 0 2mm; }
+p { margin: 2mm 0; }
+table { border-collapse: collapse; width: 100%; margin: 3mm 0 4mm; font-size: 9.5pt; page-break-inside: avoid; }
+th, td { border: 1px solid #d7dee8; padding: 3px 6px; text-align: left; vertical-align: top; }
+th { background: #eef4f8; font-weight: 600; }
+tr:nth-child(even) td { background: #fafcfe; }
+code { font-family: Consolas, "Courier New", monospace; font-size: 9pt; background: #f2f5f9; padding: 1px 3px; border-radius: 2px; }
+pre { background: #f6f8fb; border: 1px solid #e3e9f0; border-radius: 3px; padding: 6px 8px; overflow-x: auto; page-break-inside: avoid; }
+pre code { background: none; padding: 0; font-size: 8.6pt; line-height: 1.5; }
+blockquote { margin: 3mm 0; padding: 2mm 4mm; background: #f4f9fb; border-left: 3px solid #2a7f9e; color: #3a4a5c; }
+ul, ol { margin: 2mm 0 2mm 6mm; }
+li { margin: 1mm 0; }
+hr { border: none; border-top: 1px solid #e3e9f0; margin: 5mm 0; }
+</style></head><body>
+<div class='cover'>
+<h1>心血管临床决策辅助问答系统</h1>
+<div class='sub'>系统设计文档</div>
+<div class='rule'></div>
+<div class='sub'>API · 会话存储 · 设计决策</div>
+<div class='meta'>医学大数据分析 · 实验二<br>
+第 21 组<br>2026 年 11 月</div>
+</div>
+<div class='toc'><h2>目录</h2><ol>
+<li>需求依据与对照</li>
+<li>API 设计</li>
+<li>会话存储与续接</li>
+<li>页面与信息架构</li>
+<li>设计与参考来源</li>
+<li>实现记录</li>
+<li>分工任务单</li>
+</ol></div>
+<div class='doc-title'>需求依据与对照</div>
+<h1>需求依据与对照</h1>
+<blockquote>本文件保存实验二指导书的关键要求与实现对照。<strong>任何功能取舍都以本文件为准</strong>，</blockquote>
+<blockquote>而不是凭印象或外部网页的片段。</blockquote>
+<h2>1. 依据文件</h2>
+<table><thead><tr>
+<th>文件</th><th>位置</th><th>说明</th>
+</tr></thead><tbody>
+<tr><td>实验指导书-实验2.pdf</td><td><code>大数据分析/_原始资料/实验指导书-实验2.pdf</code></td><td>5 页，含 ICU 备选项目</td></tr>
+<tr><td>实验指导书-实验1.pdf</td><td><code>大数据分析/_原始资料/实验指导书-实验1.pdf</code></td><td>2 页</td></tr>
+<tr><td>本项目设计文档</td><td><code>experiment2/docs/*.md</code></td><td>自建，需与指导书一致</td></tr>
+</tbody></table>
+<p><strong>规则</strong>：涉及需求判断时先读 <code>_原始资料/</code> 下的原件；外部网站信息仅作补充，</p>
+<p>且必须回填到本文件并注明来源，不得直接作为需求依据。</p>
+<h2>2. 指导书任务逐条对照</h2>
+<table><thead><tr>
+<th>#</th><th>要求（原文摘录）</th><th>状态</th><th>证据</th>
+</tr></thead><tbody>
+<tr><td>1</td><td>从 CMeIE 提取心血管三元组，构建 NetworkX 知识图谱（<strong>≥80 节点，150 关系</strong>）</td><td>✅ 超出</td><td>2337 节点 / 3204 关系，<code>data/processed/kg.graphml</code></td></tr>
+<tr><td>1.b</td><td><code>visualize_kg()</code> 用 spring 布局可视化，节点大小按度中心性，保存 PNG</td><td>✅</td><td><code>docs/figures/kg.png</code>（139 KB）</td></tr>
+<tr><td>2</td><td>PubMed 心脏摘要 <strong>500 条</strong>，构建 BM25 索引</td><td>✅</td><td><code>pubmed_cardio.jsonl</code> 500 条，<code>bm25_search()</code></td></tr>
+<tr><td>2.b</td><td>混合分词（英文空格 + 中文 jieba）</td><td>⚠️ 偏离</td><td>环境无 jieba，查询侧改用中→英术语扩展，报告需说明</td></tr>
+<tr><td>3</td><td>下载 SNOMED CT GPS，实现医学术语标准化映射</td><td>✅ <strong>已完成</strong></td><td>GPS 2026-01 发布包（单 TSV 含 FSN），<code>src/build_snomed_from_gps.py</code> 匹配出 110 条</td></tr>
+<tr><td>3.b</td><td><code>term_normalizer.py</code>：SNOMEDNormalizer 类，<code>normalize()</code> / <code>lookup()</code></td><td>✅</td><td><code>rag_engine.py</code> 内 <code>class SNOMEDNormalizer</code>（<code>lookup()</code>/<code>normalize()</code>/<code>size</code>），内部转调 <code>snomed_for()</code></td></tr>
+<tr><td>4</td><td>注册 ICD-11 API，获取心血管疾病编码对照表</td><td>✅ <strong>已完成（本机部署）</strong></td><td>安装 ICD-API Windows 服务（localhost:8382，release 2026-01），<code>src/fetch_icd11_local.py</code> 拉 87 条，<code>/icd11/search</code> 返回 <code>loaded:true</code></td></tr>
+<tr><td>5</td><td>集成 DeepSeek/通义千问，实现 RAG Pipeline（<code>llm_client.py</code>，含 MockLLMClient）</td><td>✅（Mock 以抽取式兜底替代）</td><td><code>llm_client.py</code> + <code>rag_engine.py</code></td></tr>
+<tr><td>5.b</td><td><code>rag_pipeline.py</code>：ClinicalRAG 类，<code>extract_entities</code> / <code>query_graph</code> / <code>build_prompt</code> / <code>ask</code></td><td>✅</td><td><code>rag_engine.py</code> 内 <code>class ClinicalRAG</code>，方法名与指导书一致</td></tr>
+<tr><td>6</td><td>Web 界面：数据源统计、会话历史、可展开「检索依据」、示例问题</td><td>✅</td><td>侧栏会话列表 + <code>数据源</code>/<code>检索依据</code> 页签</td></tr>
+<tr><td>7</td><td>调用实验一风险模型，作为额外证据源（RiskModelCaller）</td><td>✅</td><td><code>src/risk_caller.py</code> → <code>experiment1/src/predict_cli.py</code></td></tr>
+<tr><td>8</td><td>测试查询「65 岁男性，高血压合并糖尿病，近期胸痛，如何评估？」</td><td>✅</td><td>已在多轮测试中使用，返回 13 条引用</td></tr>
+<tr><td>9</td><td>实验报告（数据质量、特征工程、模型评估、界面演示）</td><td>❌ <strong>未产出</strong></td><td>目前只有系统设计 PDF；实验报告待写</td></tr>
+</tbody></table>
+<h2>3. 必须但未实装的项目</h2>
+<h3>3.1 SNOMED CT GPS —— 已完成</h3>
+<p>从 <code>https://www.snomed.org/gps</code> 申请到 <strong>GPS 2026-01 发布包</strong>（8 MB zip，解压后是单张</p>
+<p>40 MB TSV：<code>ConceptID / Active / FSN / USPreferredTerm</code>），无需国际版主发行。</p>
+<p>处理流程（<code>src/build_snomed_from_gps.py</code>）：</p>
+<ol>
+<li>流式读 TSV，建立 英文首选词 → (conceptId, FSN, 语义标签) 索引（82 万条）</li>
+<li>用 <code>term_en.json</code> + <code>icd10_cardio.json</code> 的英文名做匹配</li>
+<li>英式/美式拼写归一（anaemia→anemia、oedema→edema、ischaemic→ischemic 等 18 组）</li>
+<li>别名表补常见异形（hypertension → hypertensive disorder、arrhythmia → cardiac arrhythmia 等 26 组）</li>
+<li>剥离 ICD 标题里的修饰词（unspecified / without complications）</li>
+</ol>
+<p>结果：<strong>110 条</strong>中文实体 → SNOMED 编码，写入 <code>data/processed/snomed_cardio.json</code>。</p>
+<p>接口 <code>/snomed/lookup</code> 的 <code>loaded</code> 已为 <code>true</code>，问答结果带 <code>snomed</code> 字段。</p>
+<p><strong>未覆盖的 30 条</strong>：GPS 是患者摘要子集（42.9 万概念），不含部分通用概念，</p>
+<p>如 <code>Hypotension</code>、<code>ST elevation myocardial infarction</code>、<code>Unstable angina</code> 的裸概念；</p>
+<p>这些实体在 ICD-11/ICD-10 侧仍有编码，不影响主链路。</p>
+<p><strong>许可</strong>：GPS 采用 CC BY-ND 4.0，允许原样使用与再分发，<strong>禁止修改后分发</strong>。</p>
+<p>本项目只在本地 <code>data/raw/gps/</code> 存放发布包，交付包不含该数据文件。</p>
+<h3>3.2 ICD-11 编码对照（任务 4）—— 已完成</h3>
+<p>改用<strong>本机 ICD-API</strong>（Windows 服务，<code>http://localhost:8382</code>，release <code>2026-01_en</code>），</p>
+<p>绕开云端 OAuth 审批：</p>
+<ul>
+<li>- 服务配置 <code>authorizationNotRequired: true</code>，无需 token；请求头需 <code>API-Version: v2</code> + <code>Accept: application/json</code></li>
+<li>- 检索走 <code>/icd/release/11/2026-01/mms/search</code>，返回带 <code>theCode</code>（形如 <code>BA00.Z</code>）</li>
+<li>- <code>src/fetch_icd11_local.py</code> 批量拉取，得到 87 条心血管映射</li>
+<li>- <code>/icd11/search</code> 的 <code>loaded</code> 已为 <code>true</code>，问答结果带 <code>icd11</code> 字段</li>
+</ul>
+<p>云端脚本 <code>src/fetch_icd11.py</code> 保留，供有 client id/secret 时使用。</p>
+<h3>3.3 实验报告（课后交付）</h3>
+<p>指导书要求包含数据质量报告、特征工程说明、模型评估结果、界面演示。</p>
+<p>当前只有 <code>docs/实验二_系统设计.pdf</code>（设计文档），<strong>实验报告尚未撰写</strong>。</p>
+<h2>4. 超出指导书的功能（C 端产品视角）</h2>
+<table><thead><tr>
+<th>模块</th><th>内容</th><th>状态</th>
+</tr></thead><tbody>
+<tr><td>入口页</td><td>搜索式首屏：居中输入框 + 示例问题 + 数据说明 + 匿名/登录两条路（<code>/?welcome=1</code> 可复看）</td><td>✅</td></tr>
+<tr><td>认证与会话</td><td>Cookie 令牌、30 天/8 小时 TTL、滑动续期、登录设备列表（每账号上限 10 个）</td><td>✅</td></tr>
+<tr><td>会话管理</td><td>置顶、归档、回收站（软删除 + 恢复 + 永久删除）、30 天自动清理、右键菜单、批量入口</td><td>✅</td></tr>
+<tr><td>问答体验</td><td>流式输出、停止生成（服务端 cancel）、Markdown 渲染、引用悬停预览、证据面板、轮次导航</td><td>✅</td></tr>
+<tr><td>证据</td><td>图谱子图交互、三套编码（SNOMED/ICD-11/ICD-10）、指南语料（NHS PDF 7 份 + CC-BY 解读 23 篇，共 1543 段）</td><td>✅</td></tr>
+<tr><td>导出与分享</td><td>打印视图（含证据清单与免责声明）、只读分享链接（7 天过期）</td><td>✅</td></tr>
+<tr><td>个性化</td><td>深浅主题、对话密度、字号、界面语言（中/英）、默认模型、患者特征卡片</td><td>✅</td></tr>
+<tr><td>管理后台</td><td>概览（账号/角色/待改密/停用 + 近 7 天趋势）、用户管理、审计日志（按人/动作筛选）</td><td>✅</td></tr>
+<tr><td>性能</td><td>事件增量拉取（<code>?since=</code>，带回退）、echarts 按需分包、静态资源哈希</td><td>✅</td></tr>
+</tbody></table>
+<h2>5. 自动化测试</h2>
+<table><thead><tr>
+<th>套件</th><th>覆盖</th><th>结果</th>
+</tr></thead><tbody>
+<tr><td><code>tests/test_e2e.py</code></td><td>认证、会话 CRUD、问答与脱敏、权限、长对话（含摘要与指代）、并发限流</td><td>26/26</td></tr>
+<tr><td><code>tests/test_ui_smoke.mjs</code></td><td>登录态界面：渲染、引用、模型菜单、分享、只读页、打印视图、设置、管理概览、控制台异常</td><td>10/10</td></tr>
+<tr><td><code>tests/test_guest_flow.mjs</code></td><td>访客链路：入口页 → 预填 → 发送 → 出答案 → 无异常</td><td>4/4</td></tr>
+</tbody></table>
+<p>注意事项：三套用例共用 IP 维度限流（10 次/分钟），连续执行时访客用例需间隔 60 秒。</p>
+<h2>6. 仍未完成</h2>
+<table><thead><tr>
+<th>项</th><th>说明</th>
+</tr></thead><tbody>
+<tr><td>实验报告（任务 9）</td><td>仅完成系统设计 PDF；报告待写</td></tr>
+<tr><td>官方指南原文</td><td>ESC/AHA/中文指南站点对脚本与本机均返回 403，需人工下载后放入 <code>data/raw/guidelines</code></td></tr>
+<tr><td>命令面板 / 会话分支</td><td>未做，不在三批计划内</td></tr>
+</tbody></table>
+<h2>7. 存储与安全实现（产品化调整）</h2>
+<h3>7.1 存储层</h3>
+<table><thead><tr>
+<th>项</th><th>现状</th>
+</tr></thead><tbody>
+<tr><td>抽象</td><td><code>SessionStore</code> 接口（<code>session_store.go</code>），业务只依赖接口</td></tr>
+<tr><td>实现</td><td>SQLite（<code>store_sqlite.go</code>，<code>data/app.db</code>，WAL 模式）</td></tr>
+<tr><td>换库</td><td>再写一个 <code>MySQLStore</code> 实现同一接口即可，业务代码不动</td></tr>
+<tr><td>迁移</td><td>启动时把旧 <code>data/sessions/*/events.jsonl</code> 导入 SQLite，跳过访客会话</td></tr>
+<tr><td>备份</td><td>拷 <code>data/app.db</code> 或用 <code>sqlite3 .backup</code></td></tr>
+<tr><td>访客数据</td><td>只存内存，不落盘；启动时清理历史残留</td></tr>
+</tbody></table>
+<h3>7.2 安全</h3>
+<table><thead><tr>
+<th>项</th><th>现状</th>
+</tr></thead><tbody>
+<tr><td>令牌存储</td><td><code>data/tokens.json</code> 只存 <code>sha256(token)</code>，启动时把历史明文键迁移为哈希</td></tr>
+<tr><td>设备上限</td><td>每账号最多 10 个有效令牌，超出淘汰最旧</td></tr>
+<tr><td>分享链接</td><td>7 天过期、记录访问次数、支持撤销；撤销后访问返回 404</td></tr>
+<tr><td>脱敏</td><td>正则 + 二次扫描；中文姓名仍可能漏检（已知限制）</td></tr>
+</tbody></table>
+<h3>7.3 可复现性</h3>
+<table><thead><tr>
+<th>文件</th><th>作用</th>
+</tr></thead><tbody>
+<tr><td><code>.gitignore</code></td><td>排除运行时数据与受版权限制的原始数据</td></tr>
+<tr><td><code>docs/数据许可.md</code></td><td>各数据来源、许可、能否分发</td></tr>
+<tr><td><code>requirements.txt</code></td><td>Python 依赖</td></tr>
+<tr><td><code>scripts/setup.ps1</code></td><td>一键装依赖、构建前端与服务</td></tr>
+<tr><td><code>src/check_data.py</code></td><td>启动前校验关键数据文件与规模</td></tr>
+<tr><td><code>data/README.md</code></td><td>数据目录说明与生成顺序</td></tr>
+</tbody></table>
+<h3>7.4 自动化测试</h3>
+<table><thead><tr>
+<th>套件</th><th>覆盖</th><th>结果</th>
+</tr></thead><tbody>
+<tr><td><code>tests/test_e2e.py</code></td><td>认证、会话 CRUD、问答脱敏、权限、长对话、并发</td><td>26/26</td></tr>
+<tr><td><code>tests/test_ui_smoke.mjs</code></td><td>登录态界面：渲染、引用、菜单、分享、打印、设置、后台</td><td>10/10</td></tr>
+<tr><td><code>tests/test_guest_flow.mjs</code></td><td>访客链路：空态 → 点示例 → 出答案</td><td>3/3</td></tr>
+<tr><td><code>src/web/server/store_sqlite_test.go</code></td><td>存储：写入/增量读/软删除/回收站/彻底删除/归属隔离/置顶排序/访客不落库</td><td>5/5</td></tr>
+<tr><td><code>tests/test_engine_units.py</code></td><td>引擎：多词术语检索、重排、引用覆盖算法、引用约束、域外通用通道</td><td>14/14</td></tr>
+<tr><td><code>tests/eval_quality.py</code></td><td>30 题回答质量评测（作答率/检索命中/引用覆盖）</td><td>见 reports/eval_baseline.json</td></tr>
+</tbody></table>
+<p>注意：接口/界面/访客三套用例共用 IP 维度限流（10 次/分钟），连续执行需间隔 60 秒；访客用例每次使用独立浏览器 profile。<code>scripts/test_all.ps1</code> 会按顺序跑完并自动等待限流窗口。</p>
+<div class='doc-title'>API 设计</div>
+<h1>实验二 · 系统 API 文档（v1）</h1>
+<p>心血管临床决策辅助问答系统。定稿日期 2026-11-21。</p>
+<blockquote>配套文档：<code>session-storage.md</code>（存储与续接设计）、<code>decisions.md</code>（设计与参考来源）。</blockquote>
+<hr>
+<h2>0. 通用约定</h2>
+<table><thead><tr>
+<th>项</th><th>约定</th>
+</tr></thead><tbody>
+<tr><td>Base</td><td><code>/api/v1</code>，版本写入路径；破坏性变更升 v2，旧版保留 6 个月</td></tr>
+<tr><td>编码</td><td><code>application/json; charset=utf-8</code>；流式 <code>text/event-stream</code>；导出 <code>application/pdf</code></td></tr>
+<tr><td>认证</td><td>登录下发 <code>HttpOnly</code> + <code>SameSite=Lax</code> + <code>Secure</code> cookie <code>sid</code>；脚本用 <code>Authorization: Bearer &lt;token&gt;</code></td></tr>
+<tr><td>时间</td><td>ISO 8601 带时区，如 <code>2026-11-21T10:30:00+08:00</code></td></tr>
+<tr><td>ID</td><td><code>sess_</code> 会话、<code>msg_</code> 消息、<code>turn_</code> 轮次、<code>ev_</code> 证据、<code>job_</code> 任务，均为 ULID</td></tr>
+<tr><td>分页</td><td>游标式 <code>?cursor=&lt;seq&gt;&amp;limit=20</code>，返回 <code>next_cursor</code>；不用 offset</td></tr>
+<tr><td>幂等</td><td><code>POST /ask</code>、<code>POST /export</code> 接受 <code>Idempotency-Key</code>，30 分钟内重复返回同一结果</td></tr>
+<tr><td>追踪</td><td>每个响应带 <code>X-Request-Id</code>；错误体里同值</td></tr>
+<tr><td>审计</td><td>所有写操作与问答自动写审计，客户端不传参</td></tr>
+<tr><td>脱敏</td><td>提问与导出<strong>必须先经脱敏确认</strong>，见第 5 节</td></tr>
+</tbody></table>
+<h3>错误体</h3>
+<pre><code>{
+  &quot;error&quot;: {
+    &quot;code&quot;: &quot;DEID_REQUIRED&quot;,
+    &quot;message&quot;: &quot;检测到未脱敏的敏感信息，请确认后再提交&quot;,
+    &quot;detail&quot;: {&quot;spans&quot;: [{&quot;type&quot;: &quot;name&quot;, &quot;text&quot;: &quot;张**&quot;}]},
+    &quot;request_id&quot;: &quot;req_01H...&quot;
+  }
+}</code></pre>
+<hr>
+<h2>1. 认证</h2>
+<table><thead><tr>
+<th>方法</th><th>路径</th><th>说明</th><th>权限</th>
+</tr></thead><tbody>
+<tr><td>POST</td><td><code>/auth/login</code></td><td><code>{employee_no, password}</code></td><td>匿名</td></tr>
+<tr><td>POST</td><td><code>/auth/logout</code></td><td>失效当前会话</td><td>登录</td></tr>
+<tr><td>GET</td><td><code>/auth/me</code></td><td>当前用户、角色、科室</td><td>登录</td></tr>
+<tr><td>POST</td><td><code>/auth/password</code></td><td><code>{old_password, new_password}</code></td><td>登录</td></tr>
+</tbody></table>
+<p><strong>不自助注册</strong>。账号由管理员开通（见第 2 节），首次登录 <code>must_change_password: true</code>。</p>
+<pre><code>// POST /auth/login 响应
+{
+  &quot;user&quot;: {&quot;id&quot;: &quot;u_01H&quot;, &quot;employee_no&quot;: &quot;10001&quot;, &quot;name&quot;: &quot;示例医生&quot;,
+           &quot;role&quot;: &quot;clinician&quot;, &quot;dept&quot;: &quot;心内科&quot;},
+  &quot;must_change_password&quot;: true,
+  &quot;expires_at&quot;: &quot;2026-11-21T18:30:00+08:00&quot;
+}</code></pre>
+<p>会话有效期 8 小时，滑动续期；空闲 30 分钟不活动则过期。</p>
+<hr>
+<h2>2. 账号管理</h2>
+<table><thead><tr>
+<th>方法</th><th>路径</th><th>说明</th><th>权限</th>
+</tr></thead><tbody>
+<tr><td>GET</td><td><code>/users?role=&amp;dept=</code></td><td>账号列表</td><td>管理员</td></tr>
+<tr><td>POST</td><td><code>/users</code></td><td><code>{employee_no, name, role, dept}</code> → 初始密码仅返回一次</td><td>管理员</td></tr>
+<tr><td>PATCH</td><td><code>/users/{id}</code></td><td>改角色/科室</td><td>管理员</td></tr>
+<tr><td>POST</td><td><code>/users/{id}/disable</code></td><td>停用；其会话转只读</td><td>管理员</td></tr>
+<tr><td>POST</td><td><code>/users/{id}/reset-password</code></td><td>重置密码，返回一次性新密码</td><td>管理员</td></tr>
+</tbody></table>
+<p>角色枚举：<code>clinician</code>（医生）、<code>pharmacist</code>（药师）、<code>researcher</code>（科研）、<code>dept_admin</code>（科室管理员）、<code>sys_admin</code>（系统管理员）。</p>
+<p>科室管理员只能操作本科室账号；系统管理员可全部。</p>
+<hr>
+<h2>3. 会话</h2>
+<table><thead><tr>
+<th>方法</th><th>路径</th><th>说明</th><th>权限</th>
+</tr></thead><tbody>
+<tr><td>GET</td><td><code>/sessions</code></td><td>我的会话列表</td><td>登录</td></tr>
+<tr><td>POST</td><td><code>/sessions</code></td><td><code>{title?}</code> → 新建</td><td>登录</td></tr>
+<tr><td>GET</td><td><code>/sessions/{id}</code></td><td>元信息：轮次、创建/更新时间、kb_version</td><td>属主 / 共享只读</td></tr>
+<tr><td>PATCH</td><td><code>/sessions/{id}</code></td><td>重命名 <code>{title}</code></td><td>属主</td></tr>
+<tr><td>DELETE</td><td><code>/sessions/{id}</code></td><td>删除会话与证据快照（审计保留）</td><td>属主 / 管理员</td></tr>
+<tr><td>GET</td><td><code>/sessions/{id}/events?since=</code></td><td>事件流增量（见第 6 节续接语义）</td><td>属主 / 共享只读</td></tr>
+<tr><td>POST</td><td><code>/sessions/{id}/share</code></td><td><code>{expires_in_hours}</code> → <code>{url, token, expires_at}</code></td><td>属主</td></tr>
+<tr><td>DELETE</td><td><code>/sessions/{id}/share</code></td><td>撤销分享</td><td>属主</td></tr>
+<tr><td>GET</td><td><code>/shared/{token}</code></td><td>只读会话（不含患者标识，不含原文）</td><td>持 token</td></tr>
+<tr><td>POST</td><td><code>/sessions/claim</code></td><td>认领匿名会话（见 3.2）</td><td>登录</td></tr>
+</tbody></table>
+<h3>3.1 会话列表响应</h3>
+<pre><code>{
+  &quot;items&quot;: [
+    {&quot;id&quot;: &quot;sess_01H&quot;, &quot;title&quot;: &quot;65 岁男性胸痛评估&quot;, &quot;turn_count&quot;: 4,
+     &quot;created_at&quot;: &quot;2026-11-21T09:00:00+08:00&quot;,
+     &quot;last_active&quot;: &quot;2026-11-21T09:42:00+08:00&quot;, &quot;state&quot;: &quot;active&quot;}
+  ],
+  &quot;next_cursor&quot;: 128
+}</code></pre>
+<h3>3.2 认领匿名会话</h3>
+<p>匿名用户在浏览器本地产生的会话，登录后迁移到账号下。</p>
+<pre><code>// POST /sessions/claim
+{
+  &quot;sessions&quot;: [
+    {&quot;client_id&quot;: &quot;c_01H&quot;, &quot;title&quot;: &quot;临时问答&quot;, &quot;created_at&quot;: &quot;...&quot;,
+     &quot;events&quot;: [{&quot;seq&quot;:1,&quot;type&quot;:&quot;user&quot;,&quot;payload&quot;:{...},&quot;ts&quot;:&quot;...&quot;}]}
+  ]
+}
+// 响应
+{&quot;claimed&quot;: [{&quot;client_id&quot;: &quot;c_01H&quot;, &quot;session_id&quot;: &quot;sess_01J&quot;}], &quot;rejected&quot;: []}</code></pre>
+<p>限制：单次最多 20 个会话、总事件 ≤ 500 条；超出返回 <code>413 PAYLOAD_TOO_LARGE</code>。认领后前端删除本地记录。</p>
+<hr>
+<h2>4. 问答</h2>
+<table><thead><tr>
+<th>方法</th><th>路径</th><th>说明</th>
+</tr></thead><tbody>
+<tr><td>POST</td><td><code>/sessions/{id}/ask</code></td><td>同步返回完整结果</td></tr>
+<tr><td>POST</td><td><code>/sessions/{id}/ask/stream</code></td><td>SSE 流式</td></tr>
+<tr><td>POST</td><td><code>/sessions/{id}/turns/{turn_id}/cancel</code></td><td>取消生成</td></tr>
+<tr><td>POST</td><td><code>/sessions/{id}/turns/{turn_id}/regenerate</code></td><td>重新生成（复用该轮证据）</td></tr>
+<tr><td>POST</td><td><code>/sessions/{id}/turns/{turn_id}/feedback</code></td><td><code>{helpful, reason?}</code></td></tr>
+</tbody></table>
+<h3>4.1 请求</h3>
+<pre><code>{
+  &quot;question&quot;: &quot;65 岁男性，高血压合并糖尿病，近期胸痛，如何评估？&quot;,
+  &quot;deid&quot;: {
+    &quot;confirmed&quot;: true,
+    &quot;masked_question&quot;: &quot;65 岁男性，高血压合并糖尿病，近期胸痛，如何评估？&quot;,
+    &quot;spans&quot;: []
+  },
+  &quot;options&quot;: {&quot;top_k&quot;: 3, &quot;graph_depth&quot;: 1, &quot;include_risk&quot;: &quot;auto&quot;}
+}</code></pre>
+<ul>
+<li>- <code>deid.confirmed</code> 为 <code>false</code> 或缺失 → <code>422 DEID_REQUIRED</code>，<code>detail.spans</code> 列出自动检测到的候选。</li>
+<li>- <code>question</code> 超过 500 字 → <code>400 VALIDATION</code>。</li>
+<li>- <code>include_risk</code>：<code>auto</code>（默认，槽位足够才调实验一模型）/ <code>force</code> / <code>never</code>。</li>
+</ul>
+<h3>4.2 同步响应</h3>
+<pre><code>{
+  &quot;turn_id&quot;: &quot;turn_01H&quot;,
+  &quot;answer&quot;: &quot;……[1]……[2]……&quot;,
+  &quot;citations&quot;: [
+    {&quot;index&quot;: 1, &quot;type&quot;: &quot;paper&quot;, &quot;paper_id&quot;: &quot;PMC123&quot;, &quot;title&quot;: &quot;…&quot;, &quot;bm25&quot;: 12.4},
+    {&quot;index&quot;: 2, &quot;type&quot;: &quot;kg&quot;, &quot;path&quot;: &quot;高血压 -并发症-&gt; 冠心病&quot;}
+  ],
+  &quot;entities&quot;: [{&quot;text&quot;: &quot;高血压&quot;, &quot;node&quot;: &quot;高血压&quot;, &quot;matched_by&quot;: &quot;exact&quot;}],
+  &quot;graph_paths&quot;: [{&quot;from&quot;: &quot;高血压&quot;, &quot;relation&quot;: &quot;并发症&quot;, &quot;to&quot;: &quot;冠心病&quot;}],
+  &quot;papers&quot;: [{&quot;id&quot;: &quot;PMC123&quot;, &quot;title&quot;: &quot;…&quot;, &quot;score&quot;: 12.4}],
+  &quot;snomed&quot;: [{&quot;term&quot;: &quot;hypertension&quot;, &quot;concept_id&quot;: &quot;38341003&quot;,
+              &quot;preferred&quot;: &quot;Hypertensive disorder&quot;}],
+  &quot;icd11&quot;: [{&quot;code&quot;: &quot;BA00&quot;, &quot;name&quot;: &quot;Essential hypertension&quot;}],
+  &quot;risk&quot;: {&quot;prob&quot;: 0.685, &quot;band&quot;: &quot;高风险&quot;, &quot;triggered&quot;: true,
+           &quot;source&quot;: &quot;exp1/rf&quot;, &quot;missing_slots&quot;: []},
+  &quot;evidence_id&quot;: &quot;ev_01H&quot;,
+  &quot;meta&quot;: {&quot;model_version&quot;: &quot;deepseek-chat@2026-09&quot;, &quot;kb_version&quot;: &quot;kg-20261121&quot;,
+           &quot;latency_ms&quot;: 4200, &quot;degraded&quot;: false, &quot;degrade_reason&quot;: null,
+           &quot;deid_applied&quot;: true}
+}</code></pre>
+<p><code>risk.triggered=false</code> 时 <code>prob/band</code> 为 <code>null</code>，<code>missing_slots</code> 说明缺哪些槽位。</p>
+<h3>4.3 流式事件序列</h3>
+<pre><code>event: accepted   {&quot;turn_id&quot;:&quot;turn_01H&quot;,&quot;session_id&quot;:&quot;sess_01H&quot;,&quot;queued_position&quot;:0}
+event: retrieval  {&quot;entities&quot;:[…],&quot;papers&quot;:[…],&quot;snomed&quot;:[…],&quot;icd11&quot;:[…],&quot;evidence_id&quot;:&quot;ev_01H&quot;}
+event: risk       {&quot;prob&quot;:0.685,&quot;band&quot;:&quot;高风险&quot;,&quot;triggered&quot;:true}
+event: delta      {&quot;text&quot;:&quot;根据&quot;}
+event: delta      {&quot;text&quot;:&quot;现有证据&quot;}
+: keepalive                        ← 每 15 秒一次，防代理断连
+event: done       {&quot;citations&quot;:[…],&quot;latency_ms&quot;:4200,&quot;degraded&quot;:false}</code></pre>
+<p>失败与取消：</p>
+<pre><code>event: failed     {&quot;code&quot;:&quot;UPSTREAM_LLM&quot;,&quot;message&quot;:&quot;生成超时，已保留检索证据&quot;}
+event: cancelled  {&quot;by&quot;:&quot;user&quot;,&quot;partial_chars&quot;:128}</code></pre>
+<p>每个事件带 <code>id: &lt;seq&gt;</code>（SSE 标准），供断线续接。</p>
+<hr>
+<h2>5. 脱敏</h2>
+<table><thead><tr>
+<th>方法</th><th>路径</th><th>说明</th>
+</tr></thead><tbody>
+<tr><td>POST</td><td><code>/deidentify/scan</code></td><td><code>{text}</code> → 候选敏感片段</td></tr>
+<tr><td>POST</td><td><code>/deidentify/confirm</code></td><td>`{text, spans, action:&quot;mask&quot;\</td><td>&quot;cancel&quot;}` → 脱敏文本 + 确认凭据</td></tr>
+</tbody></table>
+<pre><code>// POST /deidentify/scan 请求与响应
+{&quot;text&quot;: &quot;张建国，住院号 20231145，男 65 岁&quot;}
+{&quot;spans&quot;: [
+  {&quot;start&quot;: 0, &quot;end&quot;: 3, &quot;type&quot;: &quot;name&quot;, &quot;text&quot;: &quot;张建国&quot;, &quot;suggestion&quot;: &quot;张**&quot;},
+  {&quot;start&quot;: 8, &quot;end&quot;: 16, &quot;type&quot;: &quot;admission_no&quot;, &quot;text&quot;: &quot;20231145&quot;, &quot;suggestion&quot;: &quot;****1145&quot;}
+], &quot;model&quot;: &quot;rules-v1&quot;}</code></pre>
+<pre><code>// POST /deidentify/confirm 响应
+{
+  &quot;masked_text&quot;: &quot;张**，住院号 ****1145，男 65 岁&quot;,
+  &quot;token&quot;: &quot;deid_01H...&quot;,           // 10 分钟内有效，绑定本次文本哈希
+  &quot;expires_at&quot;: &quot;...&quot;
+}</code></pre>
+<p>规则：</p>
+<ol>
+<li>检测类型：姓名、住院号、门诊号、手机号、身份证、床号。</li>
+<li><strong>不允许&quot;跳过并保留原文&quot;</strong>：只能脱敏继续或取消。</li>
+<li>用户可增删/调整掩码范围（前端把 <code>spans</code> 改完再 confirm）。</li>
+<li><code>confirm</code> 落审计：类型与数量、操作者、时间、原文 <code>sha256</code>（<strong>不存原文</strong>）。</li>
+<li>界面必须显示「识别到 2 处姓名、1 处住院号」，不得只问&quot;是否已脱敏&quot;。</li>
+<li>免责文案固定：「系统已标出识别到的敏感信息，未识别的部分由提交者负责。」</li>
+</ol>
+<p><code>ask</code> 与 <code>export</code> 都要求携带 <code>deid.token</code> 或已确认的 <code>masked_question</code>，服务端二次校验文本哈希，不匹配返回 <code>409 DEID_TOKEN_MISMATCH</code>。</p>
+<hr>
+<h2>6. 事件续接</h2>
+<pre><code>GET /sessions/{id}/events?since=137
+Last-Event-ID: 137</code></pre>
+<p>三种响应：</p>
+<table><thead><tr>
+<th>情况</th><th><code>gap</code></th><th>客户端行为</th>
+</tr></thead><tbody>
+<tr><td>137 之后的事件仍在窗口内</td><td><code>false</code></td><td>追加渲染</td></tr>
+<tr><td>137 早于 <code>min_available_seq</code></td><td><code>true</code></td><td>整体重载：<code>checkpoint</code> + 最近窗口，提示&quot;历史已压缩&quot;</td></tr>
+<tr><td>会话不存在或已删</td><td>—</td><td><code>404 NOT_FOUND</code></td></tr>
+</tbody></table>
+<pre><code>{&quot;events&quot;: [...], &quot;gap&quot;: false, &quot;min_available_seq&quot;: 120,
+ &quot;checkpoint&quot;: null, &quot;last_seq&quot;: 156}</code></pre>
+<p><strong>正在生成的一轮</strong>：服务端 <code>turn_registry</code> 保存 <code>turn_id → {status, buffer, last_seq, ttl}</code>（TTL 5 分钟）。重连时：</p>
+<ul>
+<li>- <code>status=running</code> → 客户端接管续推（<code>POST /turns/{id}/attach</code> 返回剩余 buffer）</li>
+<li>- <code>status=done</code> 但客户端未收到 <code>done</code> → 补发</li>
+<li>- 任务已消失 → 客户端标 <code>interrupted</code>，显示「生成中断，点击重新生成」</li>
+</ul>
+<hr>
+<h2>7. 证据</h2>
+<table><thead><tr>
+<th>方法</th><th>路径</th><th>说明</th>
+</tr></thead><tbody>
+<tr><td>GET</td><td><code>/evidence/{evidence_id}</code></td><td>完整检索快照（实体、路径、文献片段、编码、kb_version）</td></tr>
+</tbody></table>
+<p>证据不可变：写入后带 <code>kb_version</code>，永不更新。</p>
+<hr>
+<h2>8. 知识底座查询</h2>
+<table><thead><tr>
+<th>方法</th><th>路径</th><th>说明</th>
+</tr></thead><tbody>
+<tr><td>GET</td><td><code>/stats</code></td><td>图谱节点/边数、摘要数、术语数、版本</td></tr>
+<tr><td>GET</td><td><code>/kg/search?q=&amp;limit=5</code></td><td>节点检索</td></tr>
+<tr><td>GET</td><td><code>/kg/node/{name}</code></td><td>节点详情（出入边、度中心性）</td></tr>
+<tr><td>GET</td><td><code>/papers/search?q=&amp;k=3</code></td><td>BM25 检索（调试用）</td></tr>
+<tr><td>GET</td><td><code>/snomed/lookup?term=</code></td><td>术语映射</td></tr>
+<tr><td>GET</td><td><code>/icd11/search?q=</code></td><td>编码查询（服务端缓存 24h）</td></tr>
+</tbody></table>
+<hr>
+<h2>9. 导出</h2>
+<table><thead><tr>
+<th>方法</th><th>路径</th><th>说明</th><th>权限</th>
+</tr></thead><tbody>
+<tr><td>POST</td><td><code>/sessions/{id}/export</code></td><td>生成 PDF，同步返回二进制流</td><td>属主 / 管理员</td></tr>
+<tr><td>GET</td><td><code>/exports/{export_id}</code></td><td>重新下载（7 天内有效）</td><td>属主</td></tr>
+</tbody></table>
+<p>请求：</p>
+<pre><code>{&quot;format&quot;: &quot;pdf&quot;, &quot;deid&quot;: {&quot;token&quot;: &quot;deid_01H...&quot;},
+ &quot;options&quot;: {&quot;include_evidence&quot;: true, &quot;include_risk&quot;: true}}</code></pre>
+<p>响应头：<code>Content-Type: application/pdf</code>，<code>Content-Disposition: attachment; filename=&quot;会话_x.pdf&quot;</code>。</p>
+<p>规则：</p>
+<ul>
+<li>- <strong>默认 PDF</strong>，也支持 <code>json</code>（仅属主）。</li>
+<li>- 导出前强制脱敏确认（第 5 节）。</li>
+<li>- 导出动作写审计：<code>action=export</code>、格式、页数、<code>export_id</code>。</li>
+<li>- 导出的 PDF 里保留证据与模型/知识库版本，便于复核。</li>
+</ul>
+<hr>
+<h2>10. 审计</h2>
+<table><thead><tr>
+<th>方法</th><th>路径</th><th>说明</th><th>权限</th>
+</tr></thead><tbody>
+<tr><td>GET</td><td><code>/audit?actor=&amp;action=&amp;from=&amp;to=</code></td><td>分页查询，只读</td><td>管理员</td></tr>
+<tr><td>GET</td><td><code>/audit/export</code></td><td>导出 CSV（异步，返回 <code>job_id</code>）</td><td>系统管理员</td></tr>
+<tr><td>GET</td><td><code>/jobs/{job_id}</code></td><td>异步任务状态与下载地址</td><td>发起人</td></tr>
+</tbody></table>
+<p><code>action</code> 枚举：<code>login</code> <code>logout</code> <code>ask</code> <code>export</code> <code>delete_session</code> <code>share_create</code> <code>share_revoke</code> <code>deid_confirm</code> <code>user_create</code> <code>user_disable</code> <code>kb_update</code> <code>model_switch</code>。</p>
+<p>审计记录只追加，<strong>任何角色都无删除权限</strong>；按 180 天归档。</p>
+<hr>
+<h2>11. 系统</h2>
+<table><thead><tr>
+<th>方法</th><th>路径</th><th>说明</th>
+</tr></thead><tbody>
+<tr><td>GET</td><td><code>/health</code></td><td>存活探针，不需鉴权</td></tr>
+<tr><td>GET</td><td><code>/version</code></td><td>服务版本、模型版本、知识库版本</td></tr>
+<tr><td>GET</td><td><code>/usage</code></td><td>当前账号配额（已用/上限/重置时间）</td></tr>
+</tbody></table>
+<hr>
+<h2>12. 限流与配额</h2>
+<table><thead><tr>
+<th>范围</th><th>限制</th><th>超限响应</th>
+</tr></thead><tbody>
+<tr><td>问答</td><td>10 次/分钟/账号</td><td><code>429 RATE_LIMITED</code> + <code>Retry-After</code></td></tr>
+<tr><td>查询类</td><td>60 次/分钟/账号</td><td>同上</td></tr>
+<tr><td>单账号并发</td><td>2</td><td><code>409 SESSION_BUSY</code></td></tr>
+<tr><td>全局并发</td><td>16（可配置）</td><td>排队 30s，超时 <code>503 QUEUE_FULL</code></td></tr>
+<tr><td>等待队列</td><td>30</td><td>同上</td></tr>
+<tr><td>单次生成</td><td>2048 token / 60s</td><td>截断并置 <code>degraded</code></td></tr>
+<tr><td>每日配额</td><td>200 次/账号</td><td><code>429 QUOTA_EXCEEDED</code></td></tr>
+<tr><td>首 token 超时</td><td>8s</td><td><code>event: failed</code></td></tr>
+<tr><td>SSE 心跳</td><td>15s</td><td>—</td></tr>
+</tbody></table>
+<hr>
+<h2>13. 权限矩阵</h2>
+<table><thead><tr>
+<th>端点组</th><th>clinician</th><th>pharmacist</th><th>researcher</th><th>dept_admin</th><th>sys_admin</th>
+</tr></thead><tbody>
+<tr><td><code>ask</code> / 自己的会话</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td><td>—</td></tr>
+<tr><td>本科室会话只读</td><td>—</td><td>—</td><td>—</td><td>✅</td><td>✅</td></tr>
+<tr><td><code>users</code>（本科室）</td><td>—</td><td>—</td><td>—</td><td>✅</td><td>✅</td></tr>
+<tr><td><code>audit</code>（本科室）</td><td>—</td><td>—</td><td>—</td><td>✅</td><td>✅</td></tr>
+<tr><td><code>kb</code> / <code>model</code> 变更</td><td>—</td><td>—</td><td>—</td><td>—</td><td>✅</td></tr>
+<tr><td><code>export</code></td><td>✅ 自己</td><td>✅ 自己</td><td>✅ 自己</td><td>✅</td><td>✅</td></tr>
+</tbody></table>
+<hr>
+<h2>14. 错误码</h2>
+<table><thead><tr>
+<th>code</th><th>HTTP</th><th>含义</th>
+</tr></thead><tbody>
+<tr><td><code>AUTH_REQUIRED</code></td><td>401</td><td>未登录/会话过期</td></tr>
+<tr><td><code>FORBIDDEN</code></td><td>403</td><td>角色不足或非属主</td></tr>
+<tr><td><code>NOT_FOUND</code></td><td>404</td><td>会话/证据/导出不存在</td></tr>
+<tr><td><code>VALIDATION</code></td><td>400</td><td>字段缺失、超长（问题 ≤ 500 字）</td></tr>
+<tr><td><code>SESSION_BUSY</code></td><td>409</td><td>同会话已有请求在处理</td></tr>
+<tr><td><code>DEID_REQUIRED</code></td><td>422</td><td>需先完成脱敏确认</td></tr>
+<tr><td><code>DEID_TOKEN_MISMATCH</code></td><td>409</td><td>脱敏凭据与文本不符/过期</td></tr>
+<tr><td><code>RATE_LIMITED</code></td><td>429</td><td>频率超限</td></tr>
+<tr><td><code>QUOTA_EXCEEDED</code></td><td>429</td><td>每日配额用尽</td></tr>
+<tr><td><code>QUEUE_FULL</code></td><td>503</td><td>全局队列满</td></tr>
+<tr><td><code>PAYLOAD_TOO_LARGE</code></td><td>413</td><td>认领/导出超出上限</td></tr>
+<tr><td><code>UPSTREAM_LLM</code></td><td>502</td><td>LLM 超时或失败，已降级返回证据</td></tr>
+<tr><td><code>RETRIEVAL_EMPTY</code></td><td>200</td><td>检索为空（<strong>非错误</strong>），<code>degraded=true</code></td></tr>
+</tbody></table>
+<p><code>RETRIEVAL_EMPTY</code> 用 200 是刻意设计：「知识库无证据」是正常业务结果，不应让前端走错误分支。</p>
+<hr>
+<h2>15. 三条实现约束</h2>
+<ol>
+<li><strong>降级必须可见</strong>：<code>meta.degraded</code> 与 <code>degrade_reason</code> 由服务端写入事件，前端只负责显示，不得自行判断。</li>
+<li><strong>每次 ask 必写审计</strong>：与业务写入同一事务，避免&quot;有回答无记录&quot;。</li>
+<li><strong>原文不落库</strong>：脱敏后文本入库，原文只在内存中存活到本轮结束；审计存哈希。</li>
+</ol>
+<hr>
+<h2>16. 已定决策速查</h2>
+<table><thead><tr>
+<th>项</th><th>结论</th>
+</tr></thead><tbody>
+<tr><td>并发写</td><td>会话级短锁 + <code>409 SESSION_BUSY</code>，锁不覆盖 LLM 生成</td></tr>
+<tr><td>续传窗口</td><td>最近 500 条或 1 小时（先到者）</td></tr>
+<tr><td>数据保留</td><td>事件日志 180 天；审计 180 天归档</td></tr>
+<tr><td>审计一致性</td><td>与业务同库同事务</td></tr>
+<tr><td>schema 迁移</td><td>按版本分流解析器，旧版本只读</td></tr>
+<tr><td>导出</td><td>默认 PDF，强制脱敏确认，导出进审计</td></tr>
+<tr><td>证据快照</td><td>明文落盘（课程环境取舍），生产需整库加密</td></tr>
+<tr><td>脱敏</td><td>自动检测 + 用户确认，禁止跳过保留原文</td></tr>
+</tbody></table>
+<hr>
+<h2>17. 匿名与账号（实现补充）</h2>
+<h3>17.1 鉴权形态</h3>
+<p>业务接口统一使用<strong>可选鉴权</strong>：带 <code>sid</code> cookie 就识别身份，不带则以访客继续。</p>
+<table><thead><tr>
+<th>接口</th><th>匿名</th><th>登录</th>
+</tr></thead><tbody>
+<tr><td><code>POST /ask</code>、<code>POST /ask/stream</code></td><td>✅ 无状态，不落盘</td><td>✅</td></tr>
+<tr><td><code>GET/POST /sessions</code>、<code>/sessions/:id/*</code></td><td>✅ 仅访客会话（<code>owner_id = &quot;&quot;</code>）</td><td>✅ 仅本人会话</td></tr>
+<tr><td><code>/users*</code>、<code>/audit</code></td><td>❌</td><td>管理员</td></tr>
+</tbody></table>
+<p>访客会话不出现在服务端列表里，存储交给浏览器 IndexedDB；登录时通过</p>
+<p><code>POST /sessions/claim</code> 迁入账号。</p>
+<h3>17.2 匿名问答</h3>
+<pre><code>POST /api/v1/ask          一次性返回
+POST /api/v1/ask/stream   SSE：retrieval / delta / done</code></pre>
+<p>请求体：<code>{question, history?, summary?, deid_confirmed}</code>。与登录版共用脱敏闸门</p>
+<p>（422 <code>DEID_REQUIRED</code> / 409 <code>DEID_TOKEN_MISMATCH</code>），但<strong>不创建会话、不写事件、不落盘</strong>。</p>
+<h3>17.3 会话批量操作</h3>
+<table><thead><tr>
+<th>方法</th><th>路径</th><th>说明</th>
+</tr></thead><tbody>
+<tr><td>DELETE</td><td><code>/sessions</code></td><td>清空当前用户全部会话，返回 <code>{deleted}</code></td></tr>
+<tr><td>GET</td><td><code>/sessions/export</code></td><td>导出当前用户会话（JSON 附件）</td></tr>
+<tr><td>POST</td><td><code>/sessions/claim</code></td><td>认领浏览器本地会话，单次 ≤ 20 个</td></tr>
+</tbody></table>
+<h3>17.4 账号管理补充</h3>
+<table><thead><tr>
+<th>方法</th><th>路径</th><th>说明</th>
+</tr></thead><tbody>
+<tr><td>POST</td><td><code>/users/:id/disable</code></td><td><code>{disabled: bool}</code>，停用即吊销该用户全部令牌</td></tr>
+<tr><td>POST</td><td><code>/users/:id/reset-password</code></td><td>返回一次性明文 <code>{password}</code>，并置 <code>must_change</code></td></tr>
+<tr><td>POST</td><td><code>/auth/logout-all</code></td><td>吊销当前用户全部令牌</td></tr>
+<tr><td>GET</td><td><code>/audit?actor=&amp;action=&amp;limit=</code></td><td>审计记录，仅管理员</td></tr>
+</tbody></table>
+<h3>17.5 审计动作</h3>
+<p><code>login</code> <code>logout</code> <code>logout_all</code> <code>session_clear</code> <code>session_export</code></p>
+<p><code>user_disable</code> <code>user_reset_password</code>。</p>
+<p>存储为 <code>data/audit.jsonl</code>，只追加；不提供删除接口。</p>
+<div class='doc-title'>会话存储与续接</div>
+<h1>实验二 · 会话存储与续接设计</h1>
+<p>定稿 2026-11-21。配套：<code>api.md</code>（接口）、<code>decisions.md</code>（参考来源与取舍）。</p>
+<hr>
+<h2>1. 决策总表</h2>
+<table><thead><tr>
+<th>#</th><th>决策</th><th>结论</th><th>理由</th>
+</tr></thead><tbody>
+<tr><td>1</td><td>并发写同一会话</td><td>会话级短锁 + <code>409 SESSION_BUSY</code></td><td>锁只覆盖「分配 seq + 写事件」，不覆盖 LLM 生成</td></tr>
+<tr><td>2</td><td>增量续传窗口</td><td>最近 <strong>500 条</strong> 或 <strong>1 小时</strong>，先到者</td><td>窗口管&quot;能否无缝续上&quot;，不删数据</td></tr>
+<tr><td>3</td><td>事件日志保留期</td><td><strong>180 天</strong>，到期归档</td><td>与审计同期，便于对账</td></tr>
+<tr><td>4</td><td>审计一致性</td><td>与业务<strong>同库同事务</strong></td><td>医疗场景下不允许&quot;有回答无记录&quot;</td></tr>
+<tr><td>5</td><td>schema 迁移</td><td>按版本分流解析器，旧版只读</td><td>与 dsh 的 <code>session.v4.jsonl.zstd</code> 同一思路</td></tr>
+<tr><td>6</td><td>导出</td><td>默认 <strong>PDF</strong>，强制脱敏确认</td><td>导出是数据外流，必须留痕</td></tr>
+<tr><td>7</td><td>证据快照</td><td>明文落盘（课程环境）</td><td>生产须整库加密，报告中注明取舍</td></tr>
+<tr><td>8</td><td>脱敏</td><td>自动检测 + 用户确认，禁止跳过</td><td>自动检测必然有漏，责任须可追溯</td></tr>
+<tr><td>9</td><td>匿名会话</td><td>浏览器 IndexedDB，服务端仅内存 30 分钟</td><td>匿名即&quot;我不认识你&quot;，不应落盘</td></tr>
+<tr><td>10</td><td>降级可见性</td><td>服务端写进事件，前端只显示</td><td>判断逻辑单点，避免多端不一致</td></tr>
+</tbody></table>
+<hr>
+<h2>2. 三库分离</h2>
+<pre><code>业务库（PostgreSQL）
+  users / sessions / messages / events / evidence_index / exports
+审计库（同库不同 schema，只允许 INSERT）
+  audit
+对象存储 / 文件
+  evidence/&lt;session_id&gt;/&lt;turn_id&gt;.json     完整检索快照，不可变</code></pre>
+<p><strong>为什么审计与业务分表不分库</strong>：物理上同库可以同事务；逻辑上独立表 + 无删除权限，保证管理员删会话也删不掉审计。若真实部署要求物理隔离，则改为双写 + 对账任务，代价是延迟与复杂度。</p>
+<hr>
+<h2>3. 表结构</h2>
+<pre><code>CREATE TABLE sessions (
+  id          text PRIMARY KEY,              -- sess_&lt;ulid&gt;
+  owner_id    text NOT NULL REFERENCES users(id),
+  title       text NOT NULL DEFAULT &#x27;新对话&#x27;,
+  next_seq    bigint NOT NULL DEFAULT 0,     -- 事件序号分配器
+  turn_count  int NOT NULL DEFAULT 0,
+  kb_version  text NOT NULL,
+  state       text NOT NULL DEFAULT &#x27;active&#x27;,-- active | read_only | deleted
+  created_at  timestamptz NOT NULL DEFAULT now(),
+  last_active timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE events (
+  session_id text NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
+  seq        bigint NOT NULL,
+  event_id   text NOT NULL UNIQUE,
+  type       text NOT NULL,   -- user|retrieval|risk|assistant|checkpoint|failed|cancelled
+  payload    jsonb NOT NULL,
+  ts         timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (session_id, seq)
+);
+CREATE INDEX ON events (session_id, seq);
+
+CREATE TABLE turns (
+  id          text PRIMARY KEY,              -- turn_&lt;ulid&gt;
+  session_id  text NOT NULL,
+  status      text NOT NULL,                 -- running|done|failed|cancelled
+  evidence_id text,
+  model_version text,
+  started_at  timestamptz NOT NULL DEFAULT now(),
+  ended_at    timestamptz
+);
+
+CREATE TABLE evidence_index (
+  id         text PRIMARY KEY,               -- ev_&lt;ulid&gt;
+  session_id text NOT NULL,
+  turn_id    text NOT NULL,
+  kb_version text NOT NULL,
+  path       text NOT NULL,                  -- 快照文件相对路径
+  sha256     text NOT NULL
+);
+
+CREATE SCHEMA IF NOT EXISTS audit;
+
+CREATE TABLE audit.audit (
+  id        bigserial PRIMARY KEY,
+  ts        timestamptz NOT NULL DEFAULT now(),
+  actor_id  text,
+  action    text NOT NULL,
+  target    text,
+  ip        inet,
+  ua        text,
+  result    text,
+  detail    jsonb
+);
+-- 只授予 INSERT/SELECT，不授予 UPDATE/DELETE</code></pre>
+<hr>
+<h2>4. 并发写：短锁</h2>
+<pre><code>请求到达
+  ├─ 幂等检查（Idempotency-Key → 已有 turn 则直接返回）
+  ├─ 获取会话短锁（≤3s，拿不到 → 409 SESSION_BUSY + Retry-After: 2）
+  │    ├─ seq = next_seq + 1; next_seq++
+  │    ├─ INSERT event(user)
+  │    └─ 释放锁            ← 锁在此结束，毫秒级
+  ├─ 检索 + LLM 生成（无锁，可并发）
+  └─ 流式输出时：每 500ms 或每 200 字批量追加
+       └─ 再次取短锁 → 追加 delta 事件 → 释放</code></pre>
+<p>规则：</p>
+<ul>
+<li>- <strong>锁不覆盖生成</strong>。整轮持锁会让第二个请求等一分钟，等于串行化。</li>
+<li>- <strong>delta 不逐条入库</strong>。内存缓冲后批量追加，单轮写入次数从数百降到十几次。</li>
+<li>- <strong>多实例</strong>：<code>SELECT ... FROM sessions WHERE id=? FOR UPDATE</code>，或 Redis <code>SET lock:{sid} NX PX 5000</code> 配合 fencing token（写入时校验 token 单调递增，防止旧锁持有者覆盖）。</li>
+<li>- <strong>锁超时兜底</strong>：持有超过 120 秒强制释放并置该 turn 为 <code>failed</code>，避免死锁。</li>
+</ul>
+<hr>
+<h2>5. 续传语义</h2>
+<pre><code>GET /sessions/{id}/events?since=137</code></pre>
+<p>服务端计算 <code>min_available_seq = max(seq) - 500</code>（或按时间窗），然后：</p>
+<table><thead><tr>
+<th>条件</th><th>返回</th><th>客户端</th>
+</tr></thead><tbody>
+<tr><td><code>since &gt;= min_available_seq</code></td><td><code>gap:false</code> + 增量</td><td>追加渲染</td></tr>
+<tr><td><code>since &lt; min_available_seq</code></td><td><code>gap:true</code> + <code>checkpoint</code> + 最近窗口</td><td>整体重载并提示&quot;历史已压缩&quot;</td></tr>
+<tr><td>会话不存在</td><td>404</td><td>报错/新建</td></tr>
+</tbody></table>
+<p><strong>生成中的接管</strong>：<code>turn_registry</code>（内存，TTL 5 分钟）</p>
+<pre><code>turn_id → { status, buffer: string, last_seq, started_at }</code></pre>
+<ul>
+<li>- 重连且 <code>status=running</code> → <code>POST /turns/{id}/attach</code> 返回缓冲尾部，客户端从该处续读</li>
+<li>- 服务重启导致注册表丢失 → 客户端把该条标 <code>interrupted</code>，提供「重新生成」</li>
+</ul>
+<hr>
+<h2>6. 脱敏与审计字段</h2>
+<p><code>deid_confirm</code> 审计记录的 <code>detail</code>：</p>
+<pre><code>{
+  &quot;types&quot;: {&quot;name&quot;: 2, &quot;admission_no&quot;: 1},
+  &quot;spans_count&quot;: 3,
+  &quot;original_sha256&quot;: &quot;9f2c…&quot;,
+  &quot;masked_chars&quot;: 14,
+  &quot;token_id&quot;: &quot;deid_01H…&quot;,
+  &quot;text_length&quot;: 42
+}</code></pre>
+<ul>
+<li>- <strong>不存原文</strong>，只存哈希与统计；需要核对时可对候选文本重算哈希比对。</li>
+<li>- 导出审计额外记 <code>format</code>、<code>pages</code>、<code>export_id</code>。</li>
+<li>- 若用户取消（<code>action=cancel</code>），同样落一条，用于观察&quot;检测误报率&quot;。</li>
+</ul>
+<hr>
+<h2>7. 匿名会话（浏览器）</h2>
+<pre><code>// IndexedDB: clinical_qa v1
+sessions { id, title, created_at, last_active, turn_count }
+events   { id, session_id, seq, type, payload, ts }
+outbox   { id, payload }        // 未确认发送，离线重试
+meta     { key, value }         // schema_version, last_cleanup</code></pre>
+<ul>
+<li>- 上限：20 会话 / 50 MB / 30 天，超限按 <code>last_active</code> 淘汰</li>
+<li>- 服务端仅为匿名会话保留 30 分钟内存上下文（续答与指代消解），<strong>不落盘</strong></li>
+<li>- 登录后通过 <code>POST /sessions/claim</code> 迁移，成功后删除本地记录</li>
+</ul>
+<hr>
+<h2>8. 版本与迁移</h2>
+<ul>
+<li>- 事件 payload 带 <code>v</code> 字段（当前 <code>v: 1</code>）</li>
+<li>- 读取器按 <code>v</code> 分流解析，未知版本拒绝并提示升级</li>
+<li>- 会话目录/文件命名沿用 <code>session.v4.jsonl.zstd</code> 风格：版本进文件名，肉眼可辨</li>
+<li>- 迁移策略：<strong>只读兼容，不批量改写</strong>；需要转换时导出再导入</li>
+</ul>
+<hr>
+<h2>9. 与生产环境的差距（报告中如实写）</h2>
+<table><thead><tr>
+<th>项</th><th>本实验</th><th>生产要求</th>
+</tr></thead><tbody>
+<tr><td>证据快照加密</td><td>明文</td><td>整库加密 + 密钥托管（KMS）</td></tr>
+<tr><td>审计存储</td><td>同库不同 schema</td><td>物理隔离 + WORM 存储</td></tr>
+<tr><td>多实例锁</td><td>单实例进程锁</td><td>分布式锁 + fencing token</td></tr>
+<tr><td>备份</td><td>无</td><td>定期备份 + 恢复演练</td></tr>
+<tr><td>等保</td><td>未做</td><td>按院内要求做等级保护测评</td></tr>
+<tr><td>数据出境</td><td>不涉及</td><td>LLM 若为境外服务需评估</td></tr>
+</tbody></table>
+<hr>
+<h2>9. 落地形态（实现补充）</h2>
+<table><thead><tr>
+<th>数据</th><th>位置</th><th>保留策略</th>
+</tr></thead><tbody>
+<tr><td>登录用户会话</td><td><code>data/sessions/&lt;id&gt;/events.jsonl</code></td><td>180 天</td></tr>
+<tr><td>访客会话</td><td>浏览器 IndexedDB（<code>clinical_qa</code> 库）</td><td>由用户浏览器决定</td></tr>
+<tr><td>账号</td><td><code>data/users.json</code>（PBKDF2-HMAC-SHA256，12 万次迭代）</td><td>直到停用</td></tr>
+<tr><td>登录令牌</td><td><code>data/tokens.json</code>（30 天 / 8 小时，滑动续期）</td><td>过期即清</td></tr>
+<tr><td>审计</td><td><code>data/audit.jsonl</code></td><td>只追加</td></tr>
+</tbody></table>
+<h3>9.1 访客不落盘</h3>
+<p>访客问答走 <code>POST /ask</code>，Go 侧不建会话目录、不写事件文件，问完即走。</p>
+<p><code>Store.Append</code> 对 <code>Ephemeral</code> 会话直接返回内存事件，跳过磁盘写入。</p>
+<h3>9.2 审计同事务</h3>
+<p>审计写入在业务动作之后、响应之前完成；写入失败不阻断业务，但会在日志中留下缺口，</p>
+<p>这一点在报告中作为已知取舍说明。</p>
+<div class='doc-title'>页面与信息架构</div>
+<h1>页面与信息架构</h1>
+<blockquote>本文件确定前端页面清单、权限与交互形式。原则：<strong>单个短任务用弹窗，多分区或需要直达链接用页面。</strong></blockquote>
+<h2>1. 页面清单</h2>
+<table><thead><tr>
+<th>页面</th><th>路径</th><th>权限</th><th>状态</th>
+</tr></thead><tbody>
+<tr><td>对话</td><td><code>/</code></td><td>访客 / 登录</td><td>已实现</td></tr>
+<tr><td>登录</td><td><code>/</code>（全屏态）</td><td>匿名</td><td>已实现</td></tr>
+<tr><td>账号设置</td><td><code>#/settings</code></td><td>登录</td><td>已实现</td></tr>
+<tr><td>用户管理</td><td><code>#/admin/users</code></td><td>admin</td><td>已实现</td></tr>
+<tr><td>审计日志</td><td><code>#/admin/audit</code></td><td>admin</td><td>已实现</td></tr>
+</tbody></table>
+<p>前端采用 hash 路由：<code>#/settings</code> 这类路径可以直接分享、收藏，刷新后停留在原页面。</p>
+<h2>2. 账号设置</h2>
+<table><thead><tr>
+<th>分区</th><th>内容</th><th>接口</th>
+</tr></thead><tbody>
+<tr><td>账号信息</td><td>姓名、工号、角色、状态（只读）</td><td><code>GET /auth/me</code></td></tr>
+<tr><td>安全</td><td>修改密码、退出所有设备</td><td><code>POST /auth/password</code>、<code>POST /auth/logout-all</code></td></tr>
+<tr><td>我的数据</td><td>会话数、总轮次、导出 JSON、清空全部</td><td><code>GET /sessions</code>、<code>GET /sessions/export</code>、<code>DELETE /sessions</code></td></tr>
+<tr><td>权限说明</td><td>当前角色能做什么 + 免责声明</td><td>静态文案</td></tr>
+</tbody></table>
+<p>「我的数据」是合规要求：用户有权查看和删除自己的数据，不能只提供逐条删除。</p>
+<h2>3. 用户管理</h2>
+<table><thead><tr>
+<th>功能</th><th>接口</th>
+</tr></thead><tbody>
+<tr><td>账号列表（工号/姓名/角色/状态）</td><td><code>GET /users</code></td></tr>
+<tr><td>按工号姓名搜索、按角色筛选</td><td>前端过滤</td></tr>
+<tr><td>新建账号（工号、姓名、角色、初始密码）</td><td><code>POST /users</code></td></tr>
+<tr><td>停用 / 启用</td><td><code>POST /users/:id/disable</code></td></tr>
+<tr><td>重置密码（返回一次性明文）</td><td><code>POST /users/:id/reset-password</code></td></tr>
+</tbody></table>
+<p>停用会同时吊销该账号的全部令牌（<code>TokenStore.RevokeUser</code>），正在使用的会话立即失效。</p>
+<h2>4. 审计日志</h2>
+<table><thead><tr>
+<th>功能</th><th>接口</th>
+</tr></thead><tbody>
+<tr><td>记录列表（时间、操作人、动作、对象、结果）</td><td><code>GET /audit</code></td></tr>
+<tr><td>按操作人、动作筛选</td><td>查询参数</td></tr>
+<tr><td>只追加，不提供删除接口</td><td>——</td></tr>
+</tbody></table>
+<p>已埋点的动作：<code>login</code> <code>logout</code> <code>logout_all</code> <code>session_clear</code> <code>session_export</code></p>
+<p><code>user_disable</code> <code>user_reset_password</code>。</p>
+<h2>5. 弹窗（保留）</h2>
+<table><thead><tr>
+<th>弹窗</th><th>触发</th><th>理由</th>
+</tr></thead><tbody>
+<tr><td>删除会话确认</td><td>会话项 hover 的 ×</td><td>固定一句文案，永远不会长</td></tr>
+<tr><td>清空数据确认</td><td>设置页</td><td>同上</td></tr>
+<tr><td>登录</td><td>右上角「登录」</td><td>全屏形态，不需要上下文</td></tr>
+</tbody></table>
+<h2>6. 明确不做的页面</h2>
+<table><thead><tr>
+<th>不做的</th><th>原因</th>
+</tr></thead><tbody>
+<tr><td>用户主页（profile）</td><td>没有社交属性，没有读者</td></tr>
+<tr><td>头像上传</td><td>收益极低，且要处理存储与裁切</td></tr>
+<tr><td>个人数据看板</td><td>对医生无用，对管理员才有一点用</td></tr>
+</tbody></table>
+<h2>7. 语言切换的边界</h2>
+<table><thead><tr>
+<th>层</th><th>是否翻译</th><th>说明</th>
+</tr></thead><tbody>
+<tr><td>界面骨架</td><td>✅</td><td>菜单、按钮、表单、提示、空态、标签页</td></tr>
+<tr><td>术语</td><td>✅ 双语对照</td><td>英文界面下显示 <code>中文 (English)</code>，中文界面保持原样</td></tr>
+<tr><td>知识图谱条目</td><td>❌</td><td>保留中文原文，翻译会破坏与三元组的对应</td></tr>
+<tr><td>文献引用</td><td>❌</td><td>PubMed 原文即英文，无需翻译</td></tr>
+<tr><td>模型回答</td><td>❌</td><td>跟随提问语言，中文提问得中文回答</td></tr>
+</tbody></table>
+<p>理由：术语一致性优先于语言统一；证据编号必须能回溯到原文。</p>
+<p>英文界面面向「中文临床医生、但偏好英文 UI」，不是给不懂中文的外籍医生。</p>
+<p>术语覆盖：<code>data/processed/term_en.json</code>，135 个高频实体，覆盖约 44% 的图谱边；</p>
+<p>关系类型另配 20 条英文名（<code>RELATION_EN</code>）。</p>
+<h2>8. 数据源页的知识底座查询</h2>
+<p>「数据源」页签除展示统计外，新增检索区：</p>
+<ul>
+<li>- 输入实体名或英文关键词 → 并行请求 <code>/kg/search</code> 与 <code>/papers/search</code></li>
+<li>- 图谱节点显示中文名、英文名与度数</li>
+<li>- 文献显示 BM25 分数与标题</li>
+<li>- 统计信息（节点数、文献数、版本号）保留在下方</li>
+</ul>
+<p>设计意图：让知识底座不只是「问答的幕后」，而是可以直接探查的资源。</p>
+<h2>9. 风险评分卡片</h2>
+<p>当问句包含足够患者特征时，回答下方出现风险卡片：</p>
+<pre><code>10 年冠心病风险   32%   高风险        实验一随机森林 · 仅作分层提示，不构成诊断</code></pre>
+<ul>
+<li>- 触发条件：<code>age / BMI / sysBP / diaBP / totChol / glucose / heartRate</code> 七项齐备</li>
+<li>- 缺项时不显示卡片，改在证据面板说明缺哪些特征</li>
+<li>- 颜色：高风险红、中风险琥珀、低风险主色</li>
+</ul>
+<div class='doc-title'>设计与参考来源</div>
+<h1>实验二 · 设计与参考来源</h1>
+<p>定稿 2026-11-21。记录&quot;为什么这么定&quot;，供报告引用。</p>
+<blockquote><strong>范围</strong>：指导书「实验二」含两个项目，本组只做第一个——心血管临床决策辅助问答系统（RAG）。</blockquote>
+<blockquote>备选项目「ICU 患者死亡率预测与时间序列特征分析」不在范围内。</blockquote>
+<hr>
+<h2>0. 项目范围与需求</h2>
+<p>对应指导书实验二·任务 1–7，逐条落到模块：</p>
+<table><thead><tr>
+<th>任务</th><th>数据源</th><th>模块</th><th>验收线</th>
+</tr></thead><tbody>
+<tr><td>知识图谱</td><td>CMeIE（中文医学三元组，<code>CMeIE_train.jsonl</code> + <code>53_schema.jsonl</code>）</td><td><code>build_kg_from_cmeie.py</code> → NetworkX → GraphML</td><td><strong>≥80 节点、≥150 关系</strong></td></tr>
+<tr><td>文献检索</td><td>PubMed Cardio_v1（HuggingFace，前 500 条摘要）</td><td><code>retriever.py</code>（BM25Okapi，中英混合分词）</td><td><code>search(q, top_k=3)</code> 返回带分数</td></tr>
+<tr><td>术语标准化</td><td>SNOMED CT GPS（TSV，取心血管子集）</td><td><code>term_normalizer.py</code> → concept_id 映射</td><td>术语可查、编码可回溯</td></tr>
+<tr><td>编码对照</td><td>ICD-11 API（OAuth 2.0）</td><td><code>fetch_icd11.py</code></td><td>token 可刷新，结果缓存 24h</td></tr>
+<tr><td>RAG 生成</td><td>DeepSeek / 通义千问 API</td><td><code>llm_client.py</code>（含 MockLLMClient 兜底）</td><td>无 Key 也能跑通全流程</td></tr>
+<tr><td>界面</td><td>—</td><td>Web 应用（Gin + React）</td><td>回答 + 证据可展开 + 数据源统计</td></tr>
+<tr><td>与实验一衔接</td><td><code>experiment1/models/random_forest_model.joblib</code></td><td><code>RiskModelCaller</code></td><td>患者特征槽位足够时输出风险分</td></tr>
+</tbody></table>
+<p>边界：输出为「证据 + 参考」，不是诊断；每条回答必须可溯源到检索片段，否则等同于普通聊天机器人。</p>
+<h2>1. 定位</h2>
+<p>本系统定位为<strong>真实应用场景的还原</strong>，而非单机演示。因此：</p>
+<ul>
+<li>- 有账号与角色（医生 / 药师 / 科研 / 科室管理员 / 系统管理员）</li>
+<li>- 有审计与证据快照（回答可追溯、可复核）</li>
+<li>- 有脱敏确认（输入含健康信息）</li>
+<li>- 不面向患者开放</li>
+</ul>
+<p>课程环境与生产环境的差距集中在加密、备份、等保三项，见 <code>session-storage.md</code> 第 9 节。</p>
+<hr>
+<h2>2. 参考来源（可查证部分）</h2>
+<blockquote>以下产品的内部实现多未公开，可参考的是<strong>对外行为</strong>与<strong>开源等价物</strong>。</blockquote>
+<table><thead><tr>
+<th>能力</th><th>参考</th><th>借鉴点</th>
+</tr></thead><tbody>
+<tr><td>生成状态机</td><td>OpenAI Assistants 的 run 状态</td><td><code>queued / in_progress / cancelling / cancelled / failed / completed / expired</code></td></tr>
+<tr><td>流式续传</td><td>SSE 标准（<code>Last-Event-ID</code>）、Vercel AI SDK 的 stream resume</td><td>用事件 id 而非时间戳判定续接位置</td></tr>
+<tr><td>检查点压缩</td><td>LangGraph checkpointer（<code>thread_id</code> / <code>checkpoint_id</code> / <code>parent</code>）</td><td>每 N 轮写 summary，恢复时从检查点重建</td></tr>
+<tr><td>临时会话</td><td>ChatGPT Temporary Chat</td><td>不写入历史、不用于训练、关闭即消失</td></tr>
+<tr><td>分享链接</td><td>ChatGPT shared link</td><td>只读快照 + 可撤销</td></tr>
+<tr><td>大产物外置</td><td>Claude Artifacts</td><td>长内容单独存、单独渲染（对应证据快照外置）</td></tr>
+<tr><td>事件日志 + 压缩 + 版本命名</td><td>本机 dsh 的 <code>~/.dsh/sessions/&lt;工作区&gt;/session-&lt;uuid&gt;/session.v4.jsonl.zstd</code></td><td>append-only、zstd 压缩、schema 版本进文件名</td></tr>
+</tbody></table>
+<hr>
+<h2>3. 明确不借鉴的部分</h2>
+<table><thead><tr>
+<th>不借鉴</th><th>原因</th>
+</tr></thead><tbody>
+<tr><td>多租户计费与配额体系</td><td>无账单模型</td></tr>
+<tr><td>分布式一致性与分片</td><td>规模不需要，徒增故障面</td></tr>
+<tr><td>对话数据回流训练</td><td><strong>医疗场景不可接受</strong>，报告中已声明不回流</td></tr>
+<tr><td>端到端加密密钥体系</td><td>课程环境无 KMS，无法验证</td></tr>
+</tbody></table>
+<hr>
+<h2>4. 关键取舍</h2>
+<h3>4.1 为什么做账号、不做自助注册</h3>
+<p>真实医院场景账号由管理员开通（工号 + 初始密码 + 首次强制改密），自助注册会引入身份伪造与滥用风险。因此 API 中没有 <code>POST /auth/register</code>。</p>
+<h3>4.2 为什么审计与业务同库</h3>
+<p>双写会导致&quot;有回答、无记录&quot;的窗口；医疗场景下这种缺口不可接受。同库同事务牺牲一点解耦，换确定性。审计表只授予 INSERT/SELECT 权限。</p>
+<h3>4.3 为什么锁不覆盖生成</h3>
+<p>LLM 生成数十秒，整轮持锁等于把会话串行化。改为「短锁 + 批量追加」：锁只保护 seq 分配与事件写入，生成在锁外进行。</p>
+<h3>4.4 为什么脱敏必须人工确认</h3>
+<p>自动检测召回有限，漏检即隐私事故。设计上禁止&quot;跳过并保留原文&quot;，只允许「脱敏后继续」或「取消」，且确认动作进审计（存原文哈希，不存原文）。</p>
+<h3>4.5 为什么降级由服务端判定</h3>
+<p><code>degraded</code> 写在事件里，前端只显示。若由前端各自判断，同一份数据在不同终端会呈现不同可信度——这在临床场景是危险的。</p>
+<h3>4.6 为什么匿名会话不落盘</h3>
+<p>匿名意味着系统不认识用户，也就不应保存其健康相关输入。服务端仅为续答保留 30 分钟内存上下文，进程重启即失效，这是特性而非缺陷。</p>
+<hr>
+<h2>5. 待办（后续版本）</h2>
+<table><thead><tr>
+<th>项</th><th>说明</th>
+</tr></thead><tbody>
+<tr><td><code>decisions.md</code> 第 9 节的加密方案</td><td>生产部署前必须补齐</td></tr>
+<tr><td>知识库热更新与灰度</td><td>当前为整包替换 <code>kb_version</code></td></tr>
+<tr><td>多轮指代消解评测</td><td>需要构造指代类测试集</td></tr>
+<tr><td>引用覆盖率指标</td><td>回答中每个医学断言能否对应到证据，需量化</td></tr>
+</tbody></table>
+<hr>
+<h2>实现期新增决策</h2>
+<table><thead><tr>
+<th>#</th><th>决策</th><th>结论</th><th>理由</th>
+</tr></thead><tbody>
+<tr><td>11</td><td>匿名会话存储</td><td>浏览器 IndexedDB，服务端零写入</td><td>匿名即&quot;不认你&quot;，落盘就失去意义；登录时用 <code>claim</code> 迁移</td></tr>
+<tr><td>12</td><td>鉴权形态</td><td>可选鉴权（<code>optionalAuth</code>），不是全局拦截</td><td>访客必须能直接用；账号的作用是归属与审计</td></tr>
+<tr><td>13</td><td>登录保持</td><td>「记住我」30 天，否则 8 小时，滑动续期</td><td>令牌落盘，服务重启不掉线</td></tr>
+<tr><td>14</td><td>弹窗 vs 页面</td><td>单个短任务用弹窗；多分区或需直达链接用页面</td><td>弹窗没有 URL，无法分享与刷新保持</td></tr>
+<tr><td>15</td><td>标题生成</td><td>LLM 生成 6–12 字标题，启动时补全历史会话</td><td>截断问句会变成长句，会话一多就分不清</td></tr>
+<tr><td>16</td><td>空会话</td><td>切走即回收；新建时若当前已空则复用</td><td>避免「新对话」堆积占用存储与注意力</td></tr>
+<tr><td>17</td><td>滚动条</td><td>完全隐藏，靠滚轮与轮次导航定位</td><td>原生滚动条随内容高度跳动，破坏观感</td></tr>
+</tbody></table>
+<p>| 18 | 术语双语层 | 只做实体级双语对照，不做整句翻译 | 医疗内容的风险在术语而非界面；整句翻译切断证据链，实体对照可回溯 |</p>
+<hr>
+<h2>已知未完成项（截至当前版本）</h2>
+<table><thead><tr>
+<th>项</th><th>状态</th><th>原因 / 后续</th>
+</tr></thead><tbody>
+<tr><td>SNOMED CT GPS 心血管子集</td><td><strong>未接入</strong></td><td>需在 SNOMED/UMLS 登记后下载发布包；已提供 <code>src/fetch_snomed.py</code> 转换脚本</td></tr>
+<tr><td>ICD-11 编码对照</td><td><strong>未接入</strong></td><td>需 WHO ICD API 的 client id/secret；已提供 <code>src/fetch_icd11.py</code>，无凭据时明确退出</td></tr>
+<tr><td>导出 PDF</td><td>未实现</td><td>当前仅 JSON 导出；PDF 需排版层，暂列后续</td></tr>
+<tr><td>会话分享与 turn 级反馈</td><td>未实现</td><td><code>api.md</code> 中有设计，课程范围内未做</td></tr>
+<tr><td>四角色权限区分</td><td>部分</td><td>仅区分 admin 与其他；药师/科研的差异化权限未细化</td></tr>
+</tbody></table>
+<hr>
+<h2>指导书任务对照（实验指导书-项目2.pdf）</h2>
+<table><thead><tr>
+<th>#</th><th>指导书要求</th><th>实现</th><th>说明</th>
+</tr></thead><tbody>
+<tr><td>1</td><td>CMeIE 三元组 → NetworkX 图谱，≥80 节点 / 150 关系</td><td>✅ 2337 节点 / 3204 关系</td><td>超出要求一个数量级</td></tr>
+<tr><td>2</td><td>PubMed 500 条摘要 + BM25</td><td>✅ 500 条，自实现 BM25Okapi</td><td>无 jieba，查询侧用中→英扩展替代中文分词</td></tr>
+<tr><td>3</td><td>SNOMED CT GPS 术语标准化</td><td>✅ 已完成</td><td>GPS 2026-01 发布包（单 TSV 含 FSN），<code>build_snomed_from_gps.py</code> 匹配 110 条</td></tr>
+<tr><td>4</td><td>ICD-11 API 编码对照</td><td>✅ 本机部署完成</td><td>ICD-API Windows 服务 + <code>src/fetch_icd11_local.py</code>，87 条映射</td></tr>
+<tr><td>5</td><td>集成 DeepSeek/通义千问 实现 RAG</td><td>✅ DeepSeek chat/flash</td><td>见 <code>llm_client.py</code></td></tr>
+<tr><td>6</td><td>Web 应用界面</td><td>✅</td><td>侧栏 + 页签，功能对齐</td></tr>
+<tr><td>7</td><td>调用实验一风险模型作为额外证据</td><td>✅ 已接入</td><td><code>src/risk_caller.py</code> 调 <code>experiment1/src/predict_cli.py</code></td></tr>
+</tbody></table>
+<h3>7 的实现细节</h3>
+<ul>
+<li>- 从问句抽取特征槽：年龄、性别、血压（<code>160/95</code>）、BMI、总胆固醇、空腹血糖、心率、吸烟支数、高血压/糖尿病/卒中/降压药</li>
+<li>- 必需 7 项齐备才调用模型（<code>age/BMI/sysBP/diaBP/totChol/glucose/heartRate</code>），否则返回 <code>missing_slots</code>，<strong>不填充、不猜</strong></li>
+<li>- 结果写入 <code>result.risk</code>：<code>{prob, band, triggered, source, missing_slots}</code></li>
+<li>- 同时作为一行证据进入 Prompt（<code>[风险] p=0.315 高风险</code>），并要求模型不得改写数值</li>
+<li>- 前端在回答下方渲染风险卡片，按 low/mid/high 三色区分</li>
+</ul>
+<h2>为什么最终没有接入 SNOMED CT GPS</h2>
+<table><thead><tr>
+<th>事实</th><th>依据</th><th>后果</th>
+</tr></thead><tbody>
+<tr><td>中国大陆不在 SNOMED International 成员名单</td><td>官方成员列表（Asia Pacific 仅有 Hong Kong, China）</td><td>完整版需 Affiliate License，按世界银行收入档计费，且需年度 Statement of Usage</td></tr>
+<tr><td>GPS 以 RF2 refset 形式发布</td><td>GPS 实施指南 / 2024-12 发布说明</td><td>refset 只含概念 ID，术语串仍需国际版主发行；非成员国拿不到主发行</td></tr>
+<tr><td>课程项目周期 2 学时</td><td>指导书任务 3</td><td>走通许可流程的成本远高于收益</td></tr>
+</tbody></table>
+<p><strong>决策</strong>：术语层改用 <strong>ICD-10（WHO，公开可引用）</strong> 建 80 条心血管对照，写入</p>
+<p><code>data/processed/icd10_cardio.json</code>；<code>/snomed/lookup</code> 与 <code>/icd11/search</code> 保留原形态，</p>
+<p>数据到位时只需放文件，代码不改。</p>
+<p><strong>诚实性说明</strong>：不伪造任何 SNOMED concept_id。当前 <code>snomed</code> 字段为空、<code>loaded: false</code>，</p>
+<p>表示「未接入」而非「查无此词」。</p>
+<p><strong>报告写法建议</strong>：</p>
+<blockquote>受 SNOMED International 许可限制（中国大陆为非成员地区，GPS 以 RF2 refset 形式依赖主发行），</blockquote>
+<blockquote>本项目未接入 GPS 发布包。术语标准化层以 ICD-10 编码对照实现，覆盖 80 个心血管高频实体；</blockquote>
+<blockquote>系统保留了 <code>/snomed/lookup</code> 接口与数据注入点，接入 GPS 后代码无需修改。</blockquote>
+<div class='doc-title'>实现记录</div>
+<h1>Ausculta · 实现记录</h1>
+<blockquote>本文件记录当前系统已落实的内容，供撰写实验报告时取用。</blockquote>
+<blockquote>与 <code>requirements.md</code>（需求对照）配合看：那边是对要求，这边是对实现。</blockquote>
+<h2>1. 数据</h2>
+<table><thead><tr>
+<th>数据</th><th>规模</th><th>位置</th>
+</tr></thead><tbody>
+<tr><td>CMeIE 三元组</td><td>3204 条</td><td><code>data/processed/cmeie_triples.jsonl</code></td></tr>
+<tr><td>知识图谱</td><td>2337 节点 / 3204 边 / 39 种关系</td><td><code>data/processed/kg.graphml</code></td></tr>
+<tr><td>PubMed 摘要</td><td>500 条</td><td><code>data/processed/pubmed_cardio.jsonl</code></td></tr>
+<tr><td>英中术语表</td><td>135 条</td><td><code>data/processed/term_en.json</code></td></tr>
+<tr><td>ICD-10 编码</td><td>76 条</td><td><code>data/processed/icd10_cardio.json</code></td></tr>
+<tr><td>ICD-11 编码</td><td>87 条（本机 ICD-API，release 2026-01）</td><td><code>data/processed/icd11_cardio.json</code></td></tr>
+<tr><td>SNOMED 编码</td><td>110 条（GPS 2026-01 发布包）</td><td><code>data/processed/snomed_cardio.json</code></td></tr>
+</tbody></table>
+<p>SNOMED 发布包本体在 <code>data/raw/gps/</code>（40 MB TSV + zip），<strong>不随交付包分发</strong>（CC BY-ND）。</p>
+<h2>2. 检索与生成</h2>
+<table><thead><tr>
+<th>能力</th><th>实现</th>
+</tr></thead><tbody>
+<tr><td>文献检索</td><td>自实现 BM25（k1=1.5, b=0.75），英文语料分词，查询侧中→英扩展</td></tr>
+<tr><td>交互图谱</td><td>ECharts graph 力导向布局，<code>GET /kg/neighbors?node=&amp;depth=&amp;limit=</code> 取 ego 子图，点击节点换中心，按需动态加载（echarts 382 KB gzip 单独分包）</td></tr>
+<tr><td>图谱检索</td><td>实体最长匹配 + 意图→关系类型两段式选择，上限 14 条边</td></tr>
+<tr><td>指代消解</td><td>规则优先（代词与属性追问词），失败再调 LLM，候选实体白名单约束</td></tr>
+<tr><td>术语映射</td><td>三套编码：SNOMED / ICD-11 / ICD-10，按实体查表</td></tr>
+<tr><td>生成</td><td>DeepSeek chat/flash，证据编号注入，无证据显式拒绝</td></tr>
+<tr><td>降级</td><td>无 Key 或调用失败时回退证据抽取式回答，并在 <code>meta.degraded</code> 标记</td></tr>
+<tr><td>风险模型</td><td>调 <code>experiment1/src/predict_cli.py</code>，七项特征齐备才出分，否则返回 <code>missing_slots</code></td></tr>
+<tr><td>上下文</td><td>6 轮窗口 + 每 6 轮生成 150 字摘要（LLM 主路、TextRank 兜底）</td></tr>
+<tr><td>流式</td><td>SSE：retrieval → delta → done，done 带 latency 与 token 用量</td></tr>
+</tbody></table>
+<h2>3. 接口（共 32 条）</h2>
+<table><thead><tr>
+<th>组</th><th>路径</th>
+</tr></thead><tbody>
+<tr><td>认证</td><td>/auth/login /auth/logout /auth/me /auth/password /auth/logout-all</td></tr>
+<tr><td>会话</td><td>/sessions（GET/POST/DELETE） /sessions/claim /sessions/:id（PATCH/DELETE） /sessions/:id/events</td></tr>
+<tr><td>问答</td><td>/ask /ask/stream /sessions/:id/ask /sessions/:id/ask/stream</td></tr>
+<tr><td>术语</td><td>/term/lookup /snomed/lookup /icd11/search</td></tr>
+<tr><td>知识底座</td><td>/kg/search /papers/search</td></tr>
+<tr><td>脱敏</td><td>/deidentify/scan</td></tr>
+<tr><td>管理</td><td>/users（GET/POST） /users/:id/disable /users/:id/reset-password /audit</td></tr>
+<tr><td>系统</td><td>/health /stats /stats/usage /stats/deid</td></tr>
+</tbody></table>
+<h2>4. 前端</h2>
+<p>页面：对话（<code>/</code>）、设置浮层、管理后台（<code>#/admin/overview|users|audit</code>）。</p>
+<p>组件目录：AdminOverview.jsx, AdminShell.jsx, AuditPage.jsx, SettingsDialog.jsx, SettingsPage.jsx, SettingsShell.jsx, UsersPage.jsx</p>
+<p>能力：流式渲染、引用角标联动、证据面板、轮次定位、会话搜索/重命名/删除、空会话回收、</p>
+<p>中英切换（≈260 词条）、术语双语对照、响应式侧栏抽屉、风险评分卡片。</p>
+<h2>4.5 存储与安全（产品化）</h2>
+<table><thead><tr>
+<th>项</th><th>实现</th>
+</tr></thead><tbody>
+<tr><td>存储</td><td>SQLite（<code>data/app.db</code>，WAL），<code>SessionStore</code> 接口可替换为 MySQL</td></tr>
+<tr><td>旧数据</td><td>启动时从 <code>data/sessions</code> 导入，跳过访客会话</td></tr>
+<tr><td>令牌</td><td>只存 sha256，每账号上限 10 个</td></tr>
+<tr><td>分享</td><td>7 天过期、访问计数、可撤销</td></tr>
+<tr><td>复现</td><td><code>.gitignore</code> / <code>docs/数据许可.md</code> / <code>requirements.txt</code> / <code>scripts/setup.ps1</code> / <code>src/check_data.py</code></td></tr>
+</tbody></table>
+<h2>5. 安全与合规</h2>
+<table><thead><tr>
+<th>项</th><th>实现</th>
+</tr></thead><tbody>
+<tr><td>脱敏</td><td>正则扫描（姓名/住院号/电话/身份证）→ 422 待确认 → 掩码 → 二次扫描 409</td></tr>
+<tr><td>账号</td><td>PBKDF2-HMAC-SHA256（12 万次迭代），独立 salt；不自助注册</td></tr>
+<tr><td>会话</td><td>HttpOnly cookie，令牌落盘，30 天/8 小时，滑动续期</td></tr>
+<tr><td>匿名</td><td>访客会话不落盘（内存），登录后 <code>/sessions/claim</code> 认领</td></tr>
+<tr><td>限流</td><td>每用户 10 次/分钟，全局并发 2</td></tr>
+<tr><td>审计</td><td>只追加 JSONL，记录登录、登出、提问、账号操作、导出、清空</td></tr>
+</tbody></table>
+<h2>6. 自测结果</h2>
+<p><code>tests/test_e2e.py</code>，26 项全通过（约 4 分钟）：</p>
+<ul>
+<li>- 认证 6 项：错误密码 401、登录、<code>/me</code>、登出、登出后 401、TTL 边界</li>
+<li>- 会话 5 项：新建、列表、重命名、生效、空会话无问答事件</li>
+<li>- 问答 5 项：引用、流式、脱敏 422、确认后成功、回答不含原手机号</li>
+<li>- 权限 3 项：管理员列表、审计、普通账号 403</li>
+<li>- 长对话 4 项：14 轮全成功、事件按序（user=14 assistant=14）、摘要 2 次、指代解析成功</li>
+<li>- 并发 3 项：10 并发全有响应（200×2 / 429×8）、限流生效、耗时可控</li>
+</ul>
+<p>测试过程中修复的三个缺陷：</p>
+<ol>
+<li><code>PublicUser</code> 缺 <code>disabled</code> 字段，管理端看不到停用状态</li>
+<li>限流返回 429 前未消费请求体，Windows 客户端出现连接重置</li>
+<li>访客会话 <code>Events()</code> 仍读磁盘，返回 500</li>
+</ol>
+<h2>7. 已知限制</h2>
+<table><thead><tr>
+<th>限制</th><th>说明</th>
+</tr></thead><tbody>
+<tr><td>SNOMED 覆盖 110/140</td><td>GPS 是患者摘要子集，缺 <code>Hypotension</code>、<code>ST elevation myocardial infarction</code> 等裸概念</td></tr>
+<tr><td>ICD-11 中文缺失</td><td>本机包为 <code>2026-01_en</code>，中文检索返回 &quot;Not available in the requested language&quot;</td></tr>
+<tr><td>摘要与统计内存态</td><td>token 用量、脱敏分布存内存，重启清零</td></tr>
+<tr><td>审计未记录问答内容</td><td>只记会话 ID 与字符数，不存问题原文</td></tr>
+<tr><td>会话文件无归档</td><td>文档写 180 天，实际未实现自动归档</td></tr>
+</tbody></table>
+<h2>8. 代码结构</h2>
+<p>Python 引擎（<code>src/</code>）：build_snomed_from_gps.py, fetch_icd11.py, fetch_icd11_local.py, fetch_snomed.py, llm_client.py, memory.py, rag_engine.py, risk_caller.py</p>
+<p>Go 服务（<code>src/web/server/</code>）：audit.go, auth.go, main.go, ratelimit.go, stats.go, store.go, usage.go</p>
+<p>引擎以 stdin/stdout JSON 与 Go 通信，单进程一次请求，Go 侧不持有模型状态。</p>
+<div class='doc-title'>分工任务单</div>
+<h1>实验二 · 分工任务单（客户端搭建除外）</h1>
+<p>定稿 2026-11-21。覆盖指导书实验二·第一个项目（心血管临床决策辅助问答系统 RAG）的</p>
+<p><strong>数据、图谱、检索、术语、LLM、管道</strong>六个部分；<strong>不含</strong>前端界面搭建，也不涉及实验一</p>
+<p>的任何开发（实验一已收尾）。</p>
+<p>配套：<code>api.md</code>（接口契约）、<code>session-storage.md</code>（存储）、<code>decisions.md</code>（取舍与来源）。</p>
+<hr>
+<h2>0. 总览</h2>
+<table><thead><tr>
+<th>编号</th><th>任务</th><th>依赖</th><th>工时</th><th>风险</th>
+</tr></thead><tbody>
+<tr><td>A</td><td>数据获取与入库</td><td>—</td><td>4–6 h</td><td><strong>高</strong>（网络/账号）</td></tr>
+<tr><td>B</td><td>知识图谱构建</td><td>A（可先用假数据）</td><td>3–4 h</td><td>中</td></tr>
+<tr><td>C</td><td>BM25 检索器</td><td>A（可先用假数据）</td><td>2–3 h</td><td>低</td></tr>
+<tr><td>D</td><td>术语标准化</td><td>A（可先用假数据）</td><td>2 h</td><td>低</td></tr>
+<tr><td>E</td><td>LLM 客户端（含 Mock）</td><td>—</td><td>2–3 h</td><td>低</td></tr>
+<tr><td>F</td><td>RAG Pipeline 骨架</td><td>B/C/D/E</td><td>3–4 h</td><td>中</td></tr>
+<tr><td>G</td><td>风险模型接入</td><td>F</td><td>1–2 h</td><td>低</td></tr>
+</tbody></table>
+<p><strong>并行策略</strong>：A 是唯一硬依赖，但 B/C/D 可以先用 5 条假数据把代码写完，A 到位后直接换输入。</p>
+<p>E 完全独立，建议最先做——Mock 一旦可用，F 就不被任何人阻塞。</p>
+<hr>
+<h2>A. 数据获取与入库</h2>
+<p><strong>目标</strong>：把四份数据取到本地并清洗成统一格式。</p>
+<table><thead><tr>
+<th>项</th><th>内容</th>
+</tr></thead><tbody>
+<tr><td>输入</td><td>CMeIE 仓库、HuggingFace、SNOMED GPS、ICD-11 账号</td></tr>
+<tr><td>脚本</td><td><code>src/fetch_data.py</code>、<code>src/fetch_icd11.py</code></td></tr>
+<tr><td>产出</td><td><code>data/raw/</code> 原件；<code>data/processed/cmeie_triples.jsonl</code>、<code>pubmed_cardio.jsonl</code>、<code>snomed_gps_cardio.tsv</code>、<code>icd11_cardio.csv</code></td></tr>
+<tr><td>验收</td><td>三元组 ≥2000 条；摘要<strong>正好 500</strong> 条；SNOMED 心血管子集 ≥200 条；ICD-11 对照 ≥50 条</td></tr>
+</tbody></table>
+<p>统一字段：</p>
+<pre><code>// cmeie_triples.jsonl
+{&quot;subject&quot;: &quot;高血压&quot;, &quot;predicate&quot;: &quot;并发症&quot;, &quot;object&quot;: &quot;冠心病&quot;, &quot;source&quot;: &quot;CMeIE&quot;}
+// pubmed_cardio.jsonl
+{&quot;id&quot;: &quot;PMC123&quot;, &quot;title&quot;: &quot;...&quot;, &quot;abstract&quot;: &quot;...&quot;, &quot;year&quot;: 2019}
+// snomed_gps_cardio.tsv  (tab 分隔)
+concept_id  preferred_term  synonym
+38341003    Hypertensive disorder  hypertension
+// icd11_cardio.csv
+code,name,query_term
+BA00,Essential hypertension,hypertension</code></pre>
+<p><strong>踩坑预案</strong>：</p>
+<ul>
+<li>- HuggingFace 直连不通 → 设 <code>HF_ENDPOINT=https://hf-mirror.com</code>，或用 modelscope 同名数据集</li>
+<li>- SNOMED GPS 需注册 → 拿不到就先用公开的 SNOMED 子集替代，并在 README 注明来源</li>
+<li>- ICD-11 OAuth → token 写 <code>.env</code>，不进仓库；拿不到 token 时脚本要能读缓存 CSV</li>
+</ul>
+<p><strong>自检</strong>：</p>
+<pre><code>python -c &quot;import json;print(sum(1 for _ in open(&#x27;data/processed/cmeie_triples.jsonl&#x27;,encoding=&#x27;utf-8&#x27;)))&quot;</code></pre>
+<hr>
+<h2>B. 知识图谱构建</h2>
+<p><strong>目标</strong>：三元组 → 有向图，可查询、可可视化。</p>
+<table><thead><tr>
+<th>项</th><th>内容</th>
+</tr></thead><tbody>
+<tr><td>输入</td><td><code>data/processed/cmeie_triples.jsonl</code></td></tr>
+<tr><td>脚本</td><td><code>src/build_kg_from_cmeie.py</code></td></tr>
+<tr><td>产出</td><td><code>data/processed/kg.graphml</code>、<code>reports/kg_stats.json</code>、<code>docs/figures/kg.png</code></td></tr>
+<tr><td>验收</td><td><strong>节点 ≥80、边 ≥150</strong>；关系类型分布表；PNG 可读</td></tr>
+</tbody></table>
+<p>函数约定：</p>
+<pre><code>KEYWORDS = [&quot;高血压&quot;, &quot;冠心病&quot;, &quot;心力衰竭&quot;, &quot;心肌梗死&quot;, &quot;阿司匹林&quot;, &quot;他汀&quot;, ...]
+
+def load_cmeie_triples(path) -&gt; list[dict]:
+    &quot;&quot;&quot;逐行读 JSONL，筛 subject/object 含关键词的三元组，按 (s,p,o) 去重。&quot;&quot;&quot;
+
+def build_kg_from_triples(triples) -&gt; nx.DiGraph:
+    &quot;&quot;&quot;节点=实体，边属性 relation，另存 source 便于溯源。&quot;&quot;&quot;
+
+def visualize_kg(graph, out_png):
+    &quot;&quot;&quot;spring_layout，节点大小 ∝ 度中心性，中文标签用 Microsoft YaHei。&quot;&quot;&quot;
+
+def export_stats(graph) -&gt; dict:
+    &quot;&quot;&quot;返回 nodes/edges/relation_types/top_degree。&quot;&quot;&quot;</code></pre>
+<p><strong>注意</strong>：图谱节点数不达标时，优先扩充关键词表（同义词、药物名、检查项），而不是放宽筛选阈值——后者会让图谱变成噪声。</p>
+<hr>
+<h2>C. BM25 检索器</h2>
+<p><strong>目标</strong>：给定问题，返回最相关的 3 条摘要。</p>
+<table><thead><tr>
+<th>项</th><th>内容</th>
+</tr></thead><tbody>
+<tr><td>输入</td><td><code>data/processed/pubmed_cardio.jsonl</code></td></tr>
+<tr><td>脚本</td><td><code>src/retriever.py</code></td></tr>
+<tr><td>产出</td><td><code>data/processed/bm25.pkl</code>、<code>reports/retrieval_examples.md</code></td></tr>
+<tr><td>验收</td><td>10 条示例查询，每条返回 top3 与分数；中英混合查询可用</td></tr>
+</tbody></table>
+<pre><code>class PubMedRetriever:
+    def __init__(self, corpus_path, index_path=None): ...
+    def search(self, query: str, top_k: int = 3) -&gt; list[dict]:
+        &quot;&quot;&quot;返回 [{id, title, score, snippet}]&quot;&quot;&quot;</code></pre>
+<p><strong>注意</strong>：语料是英文，但用户问题是中文。分词要中英混合（中文 <code>jieba</code>，英文按空格与标点），</p>
+<p>否则中文查询全部命中 0。如果召回质量差，在查询侧加一个<strong>术语英译表</strong>（高血压→hypertension），</p>
+<p>比调 BM25 参数有效得多。</p>
+<hr>
+<h2>D. 术语标准化</h2>
+<table><thead><tr>
+<th>项</th><th>内容</th>
+</tr></thead><tbody>
+<tr><td>输入</td><td><code>data/processed/snomed_gps_cardio.tsv</code></td></tr>
+<tr><td>脚本</td><td><code>src/term_normalizer.py</code></td></tr>
+<tr><td>产出</td><td>模块 + <code>reports/snomed_tests.md</code></td></tr>
+<tr><td>验收</td><td>20 条术语能查出 concept_id；未命中返回空列表而非抛异常</td></tr>
+</tbody></table>
+<pre><code>class SNOMEDNormalizer:
+    def normalize(self, text: str) -&gt; list[dict]:
+        &quot;&quot;&quot;返回 [{term, concept_id, preferred, span:[start,end]}]&quot;&quot;&quot;
+    def lookup(self, term: str) -&gt; dict | None: ...</code></pre>
+<p><strong>注意</strong>：<code>normalize</code> 要处理英文术语与中文译名并存的情况（hypertension / 高血压），</p>
+<p>建立一张双语别名表，后续图谱实体识别也会复用它。</p>
+<hr>
+<h2>E. LLM 客户端（含 Mock）</h2>
+<table><thead><tr>
+<th>项</th><th>内容</th>
+</tr></thead><tbody>
+<tr><td>输入</td><td>DeepSeek / 通义 API Key（可无）</td></tr>
+<tr><td>脚本</td><td><code>src/llm_client.py</code></td></tr>
+<tr><td>产出</td><td>两个类 + <code>reports/llm_usage.md</code>（调用次数、token、估算费用）</td></tr>
+<tr><td>验收</td><td><strong>无 Key 时自动用 Mock，全流程可跑</strong>；超时 20s、重试 2 次、错误可读</td></tr>
+</tbody></table>
+<pre><code>class DeepSeekClient:
+    def chat(self, system: str, user: str, temperature: float = 0.2) -&gt; dict:
+        &quot;&quot;&quot;返回 {text, model, usage:{prompt,completion}, latency_ms}&quot;&quot;&quot;
+
+class MockLLMClient:
+    &quot;&quot;&quot;返回固定格式的模拟回答，内容须明确标注「模拟回答，未调用模型」。&quot;&quot;&quot;</code></pre>
+<p><strong>注意</strong>：Mock 的输出不能伪装成真回答——里面要带 <code>[MOCK]</code> 前缀。</p>
+<p>否则演示时容易混淆&quot;模型真答了&quot;和&quot;降级了&quot;。</p>
+<hr>
+<h2>F. RAG Pipeline 骨架</h2>
+<table><thead><tr>
+<th>项</th><th>内容</th>
+</tr></thead><tbody>
+<tr><td>输入</td><td>B/C/D/E 四个模块</td></tr>
+<tr><td>脚本</td><td><code>src/rag_pipeline.py</code></td></tr>
+<tr><td>产出</td><td><code>ClinicalRAG.ask()</code>，返回结构严格对齐 <code>api.md</code> 第 4.2 节</td></tr>
+<tr><td>验收</td><td>用 Mock LLM 跑通；<code>reports/rag_examples.md</code> 至少 3 条示例（含无命中场景）</td></tr>
+</tbody></table>
+<pre><code>class ClinicalRAG:
+    def __init__(self, kg_path, retriever, normalizer, llm, risk_caller=None): ...
+    def extract_entities(self, query: str) -&gt; list[dict]: ...
+    def query_graph(self, entity: str, depth: int = 1) -&gt; list[dict]: ...
+    def build_prompt(self, query, graph_paths, papers, snomed) -&gt; tuple[str, str]: ...
+    def ask(self, query: str) -&gt; dict:
+        &quot;&quot;&quot;必须返回：answer/citations/entities/graph_paths/papers/snomed/icd11/risk/meta&quot;&quot;&quot;</code></pre>
+<p><strong>硬要求</strong>：检索为空时，<code>answer</code> 必须明确写「知识库中未检索到相关证据」，<strong>不允许让 LLM 自由发挥</strong>。</p>
+<p>这是整个项目的抗幻觉底线，验收时会专门测这一条。</p>
+<hr>
+<h2>G. 风险模型接入</h2>
+<table><thead><tr>
+<th>项</th><th>内容</th>
+</tr></thead><tbody>
+<tr><td>输入</td><td>实验一已部署的 <code>/api/predict</code>（已完成，无需改实验一）</td></tr>
+<tr><td>脚本</td><td><code>src/risk_caller.py</code></td></tr>
+<tr><td>产出</td><td><code>RiskModelCaller</code> + <code>reports/slot_extraction_tests.md</code></td></tr>
+<tr><td>验收</td><td>10 条含患者特征的问句，槽位抽取正确率 ≥8/10；无特征时 <code>triggered=false</code></td></tr>
+</tbody></table>
+<pre><code>class RiskModelCaller:
+    def extract_slots(self, query: str) -&gt; dict:
+        &quot;&quot;&quot;从问句抽 {age, gender, prevalentHyp, diabetes, currentSmoker, ...}&quot;&quot;&quot;
+    def predict(self, slots: dict) -&gt; dict:
+        &quot;&quot;&quot;调用 /api/predict，返回 {prob, band, triggered, missing_slots}&quot;&quot;&quot;</code></pre>
+<p><strong>注意</strong>：不是每个问题都该触发。只有抽到「年龄 + 至少一项危险因素」才调模型，</p>
+<p>否则返回 <code>triggered=false</code> 并说明缺哪些槽位——这条规则要写进报告。</p>
+<hr>
+<h2>H. 交接约定</h2>
+<ol>
+<li><strong>产物位置</strong>：原始数据 <code>data/raw/</code>，清洗后 <code>data/processed/</code>，报告片段 <code>reports/</code>，图 <code>docs/figures/</code></li>
+<li><strong>不要改</strong>：<code>models/</code>、他人的 <code>src/*.py</code>；需要改接口先提一句</li>
+<li><strong>随机种子</strong>：抽样统一 <code>random_state=42</code></li>
+<li><strong>提交粒度</strong>：一个任务一个 commit，commit message 写「A: 数据入库，三元组 2134 条」</li>
+<li><strong>自检先行</strong>：交付前自己跑一遍验收命令，附输出截图或文本</li>
+</ol>
+<hr>
+<h2>I. 进度表</h2>
+<table><thead><tr>
+<th>任务</th><th>负责人</th><th>状态</th><th>备注</th>
+</tr></thead><tbody>
+<tr><td>A 数据获取</td><td></td><td>☐</td><td>先确认 HF 连通性</td></tr>
+<tr><td>B 知识图谱</td><td></td><td>☐</td><td>关键词表要够</td></tr>
+<tr><td>C BM25 检索</td><td></td><td>☐</td><td>中文查询要测</td></tr>
+<tr><td>D 术语标准化</td><td></td><td>☐</td><td>双语别名表</td></tr>
+<tr><td>E LLM 客户端</td><td></td><td>☐</td><td>Mock 优先</td></tr>
+<tr><td>F RAG 骨架</td><td></td><td>☐</td><td>字段对齐 api.md</td></tr>
+<tr><td>G 风险接入</td><td></td><td>☐</td><td>槽位规则</td></tr>
+</tbody></table>
+<hr>
+<h2>J. 阻塞升级</h2>
+<table><thead><tr>
+<th>情况</th><th>处理</th>
+</tr></thead><tbody>
+<tr><td>HF 连不上</td><td>换 hf-mirror / modelscope，仍不行则用 5 条手写摘要先把管道跑通</td></tr>
+<tr><td>SNOMED 拿不到</td><td>用公开子集替代，README 注明来源与限制</td></tr>
+<tr><td>无 LLM Key</td><td>全程 Mock，不影响其他模块验收</td></tr>
+<tr><td>图谱节点不足</td><td>扩关键词表；仍不足则在报告里如实写实际数量与原因</td></tr>
+</tbody></table>
+</body></html>

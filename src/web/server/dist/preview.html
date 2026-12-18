@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>表格预览</title>
+<link rel="stylesheet" href="./assets/" />
+</head>
+<body>
+<div class="page">
+  <header class="page-head"><h1>用户管理</h1></header>
+  <section class="card">
+    <div class="page-actions">
+      <input class="filter" placeholder="按工号或姓名搜索" />
+      <select class="filter"><option>全部角色</option></select>
+    </div>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>工号</th><th>姓名</th><th>角色</th><th>状态</th><th>操作</th></tr></thead>
+        <tbody>
+          <tr><td>doctor01</td><td>测试医生</td><td>医生</td><td>待改密</td>
+              <td class="row-actions"><button class="link-btn">重置密码</button><button class="link-btn">停用</button></td></tr>
+          <tr><td>pharm01</td><td>测试药师</td><td>药师</td><td>待改密</td>
+              <td class="row-actions"><button class="link-btn">重置密码</button><button class="link-btn">停用</button></td></tr>
+          <tr><td>admin</td><td>系统管理员</td><td>管理员</td><td>正常</td>
+              <td class="row-actions"><button class="link-btn">重置密码</button><button class="link-btn">停用</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+</body>
+</html>

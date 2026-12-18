@@ -1,0 +1,96 @@
+{
+  "_meta": {
+    "source": "ICD-10 (WHO, 2019 版) 中文常用译名，公开可引用",
+    "purpose": "替代 SNOMED CT GPS：中国大陆为非成员国，GPS 以 RF2 refset 形式发布且依赖国际版主发行",
+    "note": "编码仅作术语归一的锚点，不用于结算；每条附英文标题便于论文引用"
+  },
+  "terms": {
+    "高血压": {"code": "I10", "en": "Essential (primary) hypertension"},
+    "原发性高血压": {"code": "I10", "en": "Essential (primary) hypertension"},
+    "继发性高血压": {"code": "I15.9", "en": "Secondary hypertension, unspecified"},
+    "妊娠期高血压": {"code": "O16", "en": "Unspecified maternal hypertension"},
+    "高血压急症": {"code": "I16.9", "en": "Hypertensive crisis, unspecified"},
+    "肾血管性高血压": {"code": "I15.0", "en": "Renovascular hypertension"},
+    "低血压": {"code": "I95.9", "en": "Hypotension, unspecified"},
+
+    "心力衰竭": {"code": "I50.9", "en": "Heart failure, unspecified"},
+    "充血性心力衰竭": {"code": "I50.0", "en": "Congestive heart failure"},
+    "新生儿心力衰竭": {"code": "P29.0", "en": "Neonatal cardiac failure"},
+
+    "心肌炎": {"code": "I51.4", "en": "Myocarditis, unspecified"},
+    "病毒性心肌炎": {"code": "I40.0", "en": "Infective myocarditis"},
+    "心肌病": {"code": "I42.9", "en": "Cardiomyopathy, unspecified"},
+    "肥厚型心肌病": {"code": "I42.1", "en": "Obstructive hypertrophic cardiomyopathy"},
+    "肥厚性心肌病": {"code": "I42.1", "en": "Obstructive hypertrophic cardiomyopathy"},
+    "扩张型心肌病": {"code": "I42.0", "en": "Dilated cardiomyopathy"},
+
+    "心肌梗死": {"code": "I21.9", "en": "Acute myocardial infarction, unspecified"},
+    "急性心肌梗死": {"code": "I21.9", "en": "Acute myocardial infarction, unspecified"},
+    "ST段抬高型心肌梗死": {"code": "I21.3", "en": "ST elevation myocardial infarction"},
+    "非ST段抬高型心肌梗死": {"code": "I21.4", "en": "Non-ST elevation myocardial infarction"},
+
+    "心绞痛": {"code": "I20.9", "en": "Angina pectoris, unspecified"},
+    "稳定型心绞痛": {"code": "I20.8", "en": "Other forms of angina pectoris"},
+    "不稳定型心绞痛": {"code": "I20.0", "en": "Unstable angina"},
+    "冠状动脉疾病": {"code": "I25.1", "en": "Atherosclerotic heart disease"},
+    "冠心病": {"code": "I25.1", "en": "Atherosclerotic heart disease"},
+    "稳定型缺血性心脏疾病": {"code": "I25.9", "en": "Chronic ischaemic heart disease, unspecified"},
+
+    "心律失常": {"code": "I49.9", "en": "Cardiac arrhythmia, unspecified"},
+    "心房颤动": {"code": "I48", "en": "Atrial fibrillation and flutter"},
+    "慢性心房颤动": {"code": "I48", "en": "Atrial fibrillation and flutter"},
+    "心房扑动": {"code": "I48.3", "en": "Typical atrial flutter"},
+    "室性心动过速": {"code": "I47.2", "en": "Ventricular tachycardia"},
+    "心室颤动": {"code": "I49.0", "en": "Ventricular fibrillation and flutter"},
+    "心动过速": {"code": "I47.9", "en": "Paroxysmal tachycardia, unspecified"},
+    "心动过缓": {"code": "I49.5", "en": "Sick sinus syndrome"},
+
+    "感染性心内膜炎": {"code": "I33.0", "en": "Acute and subacute infective endocarditis"},
+    "心内膜炎": {"code": "I33.9", "en": "Acute endocarditis, unspecified"},
+    "心包炎": {"code": "I31.9", "en": "Disease of pericardium, unspecified"},
+    "心包积液": {"code": "I31.3", "en": "Pericardial effusion (noninflammatory)"},
+
+    "主动脉瓣狭窄": {"code": "I35.0", "en": "Aortic valve stenosis"},
+    "二尖瓣狭窄": {"code": "I05.0", "en": "Mitral stenosis"},
+    "二尖瓣关闭不全": {"code": "I34.0", "en": "Mitral (valve) insufficiency"},
+    "三尖瓣闭锁": {"code": "Q22.4", "en": "Congenital tricuspid stenosis"},
+    "肺动脉瓣狭窄": {"code": "Q22.1", "en": "Congenital pulmonary valve stenosis"},
+    "腹主动脉瘤": {"code": "I71.4", "en": "Abdominal aortic aneurysm, without rupture"},
+    "主动脉夹层": {"code": "I71.0", "en": "Dissection of aorta"},
+    "肺动脉高压": {"code": "I27.0", "en": "Primary pulmonary hypertension"},
+
+    "法洛四联症": {"code": "Q21.3", "en": "Tetralogy of Fallot"},
+    "室间隔缺损": {"code": "Q21.0", "en": "Ventricular septal defect"},
+    "房间隔缺损": {"code": "Q21.1", "en": "Atrial septal defect"},
+    "动脉导管未闭": {"code": "Q25.0", "en": "Patent ductus arteriosus"},
+    "川崎病": {"code": "M30.3", "en": "Mucocutaneous lymph node syndrome"},
+    "风湿性心脏病": {"code": "I09.9", "en": "Rheumatic heart disease, unspecified"},
+
+    "高脂血症": {"code": "E78.5", "en": "Hyperlipidaemia, unspecified"},
+    "血脂异常": {"code": "E78.5", "en": "Hyperlipidaemia, unspecified"},
+    "糖尿病": {"code": "E14", "en": "Unspecified diabetes mellitus"},
+    "2型糖尿病": {"code": "E11.9", "en": "Type 2 diabetes mellitus without complications"},
+    "肥胖": {"code": "E66.9", "en": "Obesity, unspecified"},
+    "动脉粥样硬化": {"code": "I70.9", "en": "Generalised and unspecified atherosclerosis"},
+
+    "脑卒中": {"code": "I64", "en": "Stroke, not specified as haemorrhage or infarction"},
+    "卒中": {"code": "I64", "en": "Stroke, not specified as haemorrhage or infarction"},
+    "脑出血": {"code": "I61.9", "en": "Intracerebral haemorrhage, unspecified"},
+    "脑梗死": {"code": "I63.9", "en": "Cerebral infarction, unspecified"},
+    "慢性肾脏病": {"code": "N18.9", "en": "Chronic kidney disease, unspecified"},
+    "终末期肾病": {"code": "N18.6", "en": "End stage renal disease"},
+    "高血压性肾脏病": {"code": "I12.9", "en": "Hypertensive renal disease without renal failure"},
+    "子痫前期": {"code": "O14.9", "en": "Pre-eclampsia, unspecified"},
+    "肺水肿": {"code": "J81", "en": "Pulmonary oedema"},
+    "多系统器官衰竭": {"code": "R65.3", "en": "Systemic inflammatory response syndrome of non-infectious origin with organ failure"},
+
+    "心悸": {"code": "R00.2", "en": "Palpitations"},
+    "胸痛": {"code": "R07.4", "en": "Chest pain, unspecified"},
+    "呼吸困难": {"code": "R06.0", "en": "Dyspnoea"},
+    "晕厥": {"code": "R55", "en": "Syncope and collapse"},
+    "水肿": {"code": "R60.9", "en": "Oedema, unspecified"},
+    "全身水肿": {"code": "R60.1", "en": "Generalised oedema"},
+    "发绀": {"code": "R23.0", "en": "Cyanosis"},
+    "心脏骤停": {"code": "I46.9", "en": "Cardiac arrest, unspecified"}
+  }
+}

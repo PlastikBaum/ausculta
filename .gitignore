@@ -1,0 +1,46 @@
+# 运行时与本地状态（不入库）
+data/app.db
+data/app.db-wal
+data/app.db-shm
+data/app.db.bak
+data/sessions/
+data/audit.jsonl
+data/tokens.json
+data/shares.json
+data/users.json
+data/cache/
+data/logs/
+
+# 备份目录
+.backup/
+
+# 受版权或授权限制的数据（不随包分发）
+data/raw/
+data/processed/cmeie_triples.jsonl
+data/processed/pubmed_cardio.jsonl
+data/processed/guidelines_zh.jsonl
+data/processed/guidelines_pdf.jsonl
+data/processed/snomed_cardio.json
+data/processed/icd11_cardio.json
+data/processed/kg.graphml
+
+# 构建产物
+src/web/client/dist/
+src/web/client/node_modules/
+src/web/server/clinicalqa.exe
+src/web/server/clinicalqa.exe~
+src/web/server/clinicalqa
+src/web/server/clinicalqa.exe~
+src/web/server/resource_windows_amd64.syso
+
+# Python / Node
+__pycache__/
+*.pyc
+node_modules/
+.vite/
+
+# 报告中间产物（体积大、可重跑）
+reports/figures/*.png.tmp
+
+# 本地个人信息（不入库）
+docs/课程信息.md

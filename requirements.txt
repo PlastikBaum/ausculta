@@ -1,0 +1,4 @@
+# 引擎侧依赖（Python 3.11+）
+# 说明：pip 在线安装可能受限，可用本地 wheel 目录安装
+networkx>=3.0
+pymupdf>=1.24
