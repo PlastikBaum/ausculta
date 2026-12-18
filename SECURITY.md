@@ -36,4 +36,4 @@ This is a small research project maintained on a best-effort basis; expect an in
 - Single-host deployment; SQLite is not intended for multi-instance sharing.
 - De-identification is rule-based and does not reliably catch Chinese personal names.
 - The project has not undergone an external security audit.
-- Answers are evidence summaries, not medical advice; see `docs/data-licence.md` for data terms.
+- Answers are evidence summaries, not medical advice; see `docs/data-license.md` for data terms.

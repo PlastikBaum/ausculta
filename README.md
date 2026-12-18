@@ -74,7 +74,7 @@ python scripts/admin_cli.py create-user --id zhangws --name "Dr Zhang" --passwor
 
 ## Data
 
-Raw and restricted corpora are **not distributed with this repository** — see `docs/data-licence.md`.
+Raw and restricted corpora are **not distributed with this repository** — see `docs/data-license.md`.
 Publicly redistributable: NICE recommendations (Open Government Licence, attribution required) and CC-BY guideline summaries.
 
 ## Evaluation and gate
@@ -101,7 +101,7 @@ tests/        API, UI, guest, engine unit tests and evaluation
 
 - Code is for coursework and research; it is not a medical device.
 - Output is a summary of evidence, not a diagnosis or prescription; clinical decisions remain with the treating physician.
-- Cited data remain under their own licences (see `docs/data-licence.md`).
+- Cited data remain under their own licences (see `docs/data-license.md`).
 
 ---
 
@@ -153,7 +153,7 @@ python scripts/admin_cli.py create-user --id zhangws --name "张医生" --passwo
 
 ### 数据
 
-原始数据与受限语料**不随仓库分发**，详见 `docs/data-licence.md`。公开可再分发的部分：NICE 推荐条款（OGL，需署名）、CC-BY 指南解读。
+原始数据与受限语料**不随仓库分发**，详见 `docs/data-license.md`。公开可再分发的部分：NICE 推荐条款（OGL，需署名）、CC-BY 指南解读。
 
 ### 评测与门禁
 
@@ -168,4 +168,4 @@ powershell -File scripts\test_all.ps1
 
 - 代码仅用于课程学习与研究，不等同于医疗器械软件。
 - 系统输出为**证据整理**，不构成诊疗意见；临床决策由医生结合患者情况作出。
-- 引用数据须遵守各自许可（见 `docs/data-licence.md`），本项目不随库分发受限数据。
+- 引用数据须遵守各自许可（见 `docs/data-license.md`），本项目不随库分发受限数据。

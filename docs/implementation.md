@@ -61,7 +61,7 @@ SNOMED 发布包本体在 `data/raw/gps/`（40 MB TSV + zip），**不随交付�
 | 旧数据 | 启动时从 `data/sessions` 导入，跳过访客会话 |
 | 令牌 | 只存 sha256，每账号上限 10 个 |
 | 分享 | 7 天过期、访问计数、可撤销 |
-| 复现 | `.gitignore` / `docs/data-licence.md` / `requirements.txt` / `scripts/setup.ps1` / `src/check_data.py` |
+| 复现 | `.gitignore` / `docs/data-license.md` / `requirements.txt` / `scripts/setup.ps1` / `src/check_data.py` |
 
 ## 5. 安全与合规
 

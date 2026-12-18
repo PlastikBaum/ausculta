@@ -11,5 +11,5 @@
    ```
 
 4. Do not commit anything under `data/`. Runtime data, restricted corpora and personal notes are
-   ignored by `.gitignore`; see `docs/data-licence.md` for data terms.
+   ignored by `.gitignore`; see `docs/data-license.md` for data terms.
 5. For security issues, follow `SECURITY.md` instead of opening a public issue.

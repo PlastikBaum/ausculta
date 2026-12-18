@@ -34,7 +34,7 @@ cd src/web/server && go build -o clinicalqa . && cd ../../..
 ### Corpora / 语料
 
 Restricted corpora are **not** distributed with the repository. Prepare them according to
-`docs/data-licence.md`; the scripts below regenerate everything under `data/processed/`:
+`docs/data-license.md`; the scripts below regenerate everything under `data/processed/`:
 
 ```bash
 python src/build_kg.py                    # knowledge graph (data/processed/kg.graphml)

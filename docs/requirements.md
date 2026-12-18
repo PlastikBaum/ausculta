@@ -133,7 +133,7 @@
 | 文件 | 作用 |
 |---|---|
 | `.gitignore` | 排除运行时数据与受版权限制的原始数据 |
-| `docs/data-licence.md` | 各数据来源、许可、能否分发 |
+| `docs/data-license.md` | 各数据来源、许可、能否分发 |
 | `requirements.txt` | Python 依赖 |
 | `scripts/setup.ps1` | 一键装依赖、构建前端与服务 |
 | `src/check_data.py` | 启动前校验关键数据文件与规模 |
